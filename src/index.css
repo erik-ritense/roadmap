@@ -78,3 +78,33 @@ body {
   border-radius: 999px;
   padding: 0.1rem 0.4rem;
 }
+
+.item-title {
+  flex: 0 0 14rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.size-bar-track {
+  flex: 1;
+  height: 0.75rem;
+  background: #eaeef2;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.size-bar {
+  display: block;
+  height: 100%;
+  background: #0969da;
+  border-radius: 999px;
+  transition: width 0.2s ease;
+}
+
+.item-size {
+  min-width: 2rem;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: #656d76;
+}

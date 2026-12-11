@@ -1,12 +1,16 @@
 import { useState } from 'react'
+import { itemSize } from './size'
 import type { RoadmapItem } from './types'
 
 interface Props {
   item: RoadmapItem
+  /** Size of the largest item on the roadmap, used to scale the bar */
+  maxSize: number
 }
 
-export function RoadmapItemCard({ item }: Props) {
+export function RoadmapItemCard({ item, maxSize }: Props) {
   const [expanded, setExpanded] = useState(false)
+  const size = itemSize(item)
 
   return (
     <li className="roadmap-item">
@@ -16,7 +20,14 @@ export function RoadmapItemCard({ item }: Props) {
         aria-expanded={expanded}
       >
         <span className="chevron">{expanded ? '▾' : '▸'}</span>
-        {item.title}
+        <span className="item-title">{item.title}</span>
+        <span className="size-bar-track">
+          <span
+            className="size-bar"
+            style={{ width: `${(size / maxSize) * 100}%` }}
+          />
+        </span>
+        <span className="item-size">{size}</span>
       </button>
 
       {expanded && (
