@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { AddSubItemForm } from './AddSubItemForm'
 import { palette } from './colors'
+import { dropPositionFor, ITEM_DRAG_TYPE, type DropPosition } from './dnd'
 import { itemHeight, itemSize } from './size'
 import { SizeSelect } from './SizeSelect'
 import type { RoadmapItem, Size } from './types'
@@ -13,6 +14,8 @@ interface Props {
   /** Move this item one place up/down; undefined when it can't move */
   onMoveUp?: () => void
   onMoveDown?: () => void
+  /** Another item was dropped on this one */
+  onDropItem: (draggedItemId: string, position: DropPosition) => void
 }
 
 export function RoadmapItemCard({
@@ -22,21 +25,70 @@ export function RoadmapItemCard({
   onAddSubItem,
   onMoveUp,
   onMoveDown,
+  onDropItem,
 }: Props) {
   const [expanded, setExpanded] = useState(false)
   const size = itemSize(item)
   const color = palette[item.color]
+  const [dragging, setDragging] = useState(false)
+  const [dropPosition, setDropPosition] = useState<DropPosition | null>(null)
+
+  function handleDragOver(event: React.DragEvent<HTMLLIElement>) {
+    if (!event.dataTransfer.types.includes(ITEM_DRAG_TYPE)) return
+    event.preventDefault() // allow dropping here
+    event.dataTransfer.dropEffect = 'move'
+    setDropPosition(dropPositionFor(event))
+  }
+
+  function handleDragLeave(event: React.DragEvent<HTMLLIElement>) {
+    // Ignore leave events caused by moving over child elements
+    if (!event.currentTarget.contains(event.relatedTarget as Node)) {
+      setDropPosition(null)
+    }
+  }
+
+  function handleDrop(event: React.DragEvent<HTMLLIElement>) {
+    const draggedId = event.dataTransfer.getData(ITEM_DRAG_TYPE)
+    if (!draggedId) return
+    event.preventDefault()
+    const position = dropPositionFor(event)
+    setDropPosition(null)
+    if (draggedId !== item.id) onDropItem(draggedId, position)
+  }
+
+  const classNames = [
+    'roadmap-item',
+    dragging && 'dragging',
+    dropPosition && `drop-${dropPosition}`,
+  ]
+    .filter(Boolean)
+    .join(' ')
 
   return (
-    <li className="roadmap-item">
+    <li
+      className={classNames}
+      onDragOver={handleDragOver}
+      onDragLeave={handleDragLeave}
+      onDrop={handleDrop}
+    >
       <div
         className="roadmap-item-header"
+        draggable
+        onDragStart={(event) => {
+          event.dataTransfer.setData(ITEM_DRAG_TYPE, item.id)
+          event.dataTransfer.effectAllowed = 'move'
+          setDragging(true)
+        }}
+        onDragEnd={() => setDragging(false)}
         style={{
           height: `${itemHeight(size)}px`,
           background: color.bg,
           borderLeftColor: color.accent,
         }}
       >
+        <span className="drag-handle" aria-hidden="true">
+          ⠿
+        </span>
         <button
           className="item-toggle"
           onClick={() => setExpanded(!expanded)}

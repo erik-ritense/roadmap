@@ -23,6 +23,7 @@ body {
 }
 
 .roadmap-item {
+  position: relative;
   background: #fff;
   border: 1px solid #d0d7de;
   border-radius: 6px;
@@ -38,6 +39,41 @@ body {
   border-left: 4px solid;
   border-radius: 6px;
   transition: height 0.2s ease;
+}
+
+.roadmap-item-header[draggable='true'] {
+  cursor: grab;
+}
+
+.drag-handle {
+  padding: 0.25rem 0;
+  color: #8c959f;
+  cursor: grab;
+  user-select: none;
+}
+
+.roadmap-item.dragging {
+  opacity: 0.4;
+}
+
+/* Drop indicator: a line in the gap above or below the target item */
+.roadmap-item.drop-before::before,
+.roadmap-item.drop-after::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 3px;
+  border-radius: 2px;
+  background: #0969da;
+}
+
+.roadmap-item.drop-before::before {
+  top: -6px;
+}
+
+.roadmap-item.drop-after::after {
+  bottom: -6px;
 }
 
 .item-toggle {

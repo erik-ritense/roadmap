@@ -4,6 +4,7 @@ import { nextColor } from './colors'
 import { RoadmapItemCard } from './RoadmapItemCard'
 import { sampleRoadmap } from './sampleData'
 import { loadRoadmap, saveRoadmap } from './storage'
+import type { DropPosition } from './dnd'
 import type { Roadmap, RoadmapItem, Size, SubItem } from './types'
 
 function App() {
@@ -65,6 +66,23 @@ function App() {
     })
   }
 
+  /** Move an item to just before/after another item (drag and drop) */
+  function moveItemTo(
+    draggedId: string,
+    targetId: string,
+    position: DropPosition,
+  ) {
+    setRoadmap((current) => {
+      const dragged = current.find((item) => item.id === draggedId)
+      if (!dragged) return current
+      const rest = current.filter((item) => item.id !== draggedId)
+      const targetIndex = rest.findIndex((item) => item.id === targetId)
+      if (targetIndex < 0) return current
+      const insertAt = position === 'before' ? targetIndex : targetIndex + 1
+      return [...rest.slice(0, insertAt), dragged, ...rest.slice(insertAt)]
+    })
+  }
+
   function addSubItem(itemId: string, title: string, size: Size) {
     updateItem(itemId, (item) => ({
       ...item,
@@ -98,6 +116,9 @@ function App() {
               index < roadmap.length - 1
                 ? () => moveItemBy(item.id, 1)
                 : undefined
+            }
+            onDropItem={(draggedId, position) =>
+              moveItemTo(draggedId, item.id, position)
             }
           />
         ))}
