@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react'
+import { AddItemForm } from './AddItemForm'
+import { nextColor } from './colors'
 import { RoadmapItemCard } from './RoadmapItemCard'
 import { sampleRoadmap } from './sampleData'
 import { loadRoadmap, saveRoadmap } from './storage'
@@ -16,6 +18,18 @@ function App() {
     if (confirm('Replace your roadmap with the sample data?')) {
       setRoadmap(sampleRoadmap)
     }
+  }
+
+  function addItem(title: string) {
+    setRoadmap((current) => [
+      ...current,
+      {
+        id: crypto.randomUUID(),
+        title,
+        color: nextColor(current.map((item) => item.color)),
+        subItems: [],
+      },
+    ])
   }
 
   function toggleSubItem(itemId: string, subItemId: string) {
@@ -45,6 +59,7 @@ function App() {
           />
         ))}
       </ol>
+      <AddItemForm onAdd={addItem} />
       <footer className="footer">
         <button className="link-button" onClick={resetToSample}>
           Reset to sample data

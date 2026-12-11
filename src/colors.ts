@@ -11,3 +11,11 @@ export const palette = {
 } as const
 
 export type ItemColor = keyof typeof palette
+
+const colorNames = Object.keys(palette) as ItemColor[]
+
+/** First palette color not used yet; when all are used, cycle through them */
+export function nextColor(usedColors: ItemColor[]): ItemColor {
+  const unused = colorNames.find((c) => !usedColors.includes(c))
+  return unused ?? colorNames[usedColors.length % colorNames.length]
+}
