@@ -1,10 +1,22 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { RoadmapItemCard } from './RoadmapItemCard'
 import { sampleRoadmap } from './sampleData'
+import { loadRoadmap, saveRoadmap } from './storage'
 import type { Roadmap } from './types'
 
 function App() {
-  const [roadmap, setRoadmap] = useState<Roadmap>(sampleRoadmap)
+  const [roadmap, setRoadmap] = useState<Roadmap>(loadRoadmap)
+
+  // Save on every change
+  useEffect(() => {
+    saveRoadmap(roadmap)
+  }, [roadmap])
+
+  function resetToSample() {
+    if (confirm('Replace your roadmap with the sample data?')) {
+      setRoadmap(sampleRoadmap)
+    }
+  }
 
   function toggleSubItem(itemId: string, subItemId: string) {
     setRoadmap((current) =>
@@ -33,6 +45,11 @@ function App() {
           />
         ))}
       </ol>
+      <footer className="footer">
+        <button className="link-button" onClick={resetToSample}>
+          Reset to sample data
+        </button>
+      </footer>
     </main>
   )
 }

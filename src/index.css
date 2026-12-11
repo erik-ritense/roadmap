@@ -104,3 +104,20 @@ body {
 .sub-item.disabled .size-badge {
   opacity: 0.4;
 }
+
+.footer {
+  margin-top: 2rem;
+  text-align: center;
+}
+
+.link-button {
+  all: unset;
+  cursor: pointer;
+  font-size: 0.85rem;
+  color: #656d76;
+  text-decoration: underline;
+}
+
+.link-button:focus-visible {
+  outline: 2px solid #0969da;
+}
