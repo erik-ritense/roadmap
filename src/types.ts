@@ -1,3 +1,5 @@
+import type { ItemColor } from './colors'
+
 export interface SubItem {
   id: string
   title: string
@@ -9,6 +11,7 @@ export interface SubItem {
 export interface RoadmapItem {
   id: string
   title: string
+  color: ItemColor
   subItems: SubItem[]
 }
 

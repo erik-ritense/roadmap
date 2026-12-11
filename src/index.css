@@ -38,8 +38,7 @@ body {
   align-items: flex-start;
   gap: 0.5rem;
   font-weight: 600;
-  background: #ddf4ff;
-  border-left: 4px solid #0969da;
+  border-left: 4px solid;
   border-radius: 6px;
   transition: height 0.2s ease;
 }
@@ -89,5 +88,4 @@ body {
 
 .item-size {
   font-variant-numeric: tabular-nums;
-  color: #0969da;
 }
