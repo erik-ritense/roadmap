@@ -53,6 +53,18 @@ function App() {
     }))
   }
 
+  /** Move an item one place up (-1) or down (+1) */
+  function moveItemBy(itemId: string, delta: -1 | 1) {
+    setRoadmap((current) => {
+      const from = current.findIndex((item) => item.id === itemId)
+      const to = from + delta
+      if (from < 0 || to < 0 || to >= current.length) return current
+      const next = [...current]
+      ;[next[from], next[to]] = [next[to], next[from]]
+      return next
+    })
+  }
+
   function addSubItem(itemId: string, title: string, size: Size) {
     updateItem(itemId, (item) => ({
       ...item,
@@ -67,7 +79,7 @@ function App() {
     <main className="app">
       <h1>Roadmap</h1>
       <ol className="roadmap">
-        {roadmap.map((item) => (
+        {roadmap.map((item, index) => (
           <RoadmapItemCard
             key={item.id}
             item={item}
@@ -81,6 +93,12 @@ function App() {
               updateSubItem(item.id, subItemId, (sub) => ({ ...sub, size }))
             }
             onAddSubItem={(title, size) => addSubItem(item.id, title, size)}
+            onMoveUp={index > 0 ? () => moveItemBy(item.id, -1) : undefined}
+            onMoveDown={
+              index < roadmap.length - 1
+                ? () => moveItemBy(item.id, 1)
+                : undefined
+            }
           />
         ))}
       </ol>

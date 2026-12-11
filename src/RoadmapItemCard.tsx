@@ -10,6 +10,9 @@ interface Props {
   onToggleSubItem: (subItemId: string) => void
   onSetSubItemSize: (subItemId: string, size: Size) => void
   onAddSubItem: (title: string, size: Size) => void
+  /** Move this item one place up/down; undefined when it can't move */
+  onMoveUp?: () => void
+  onMoveDown?: () => void
 }
 
 export function RoadmapItemCard({
@@ -17,6 +20,8 @@ export function RoadmapItemCard({
   onToggleSubItem,
   onSetSubItemSize,
   onAddSubItem,
+  onMoveUp,
+  onMoveDown,
 }: Props) {
   const [expanded, setExpanded] = useState(false)
   const size = itemSize(item)
@@ -24,22 +29,42 @@ export function RoadmapItemCard({
 
   return (
     <li className="roadmap-item">
-      <button
+      <div
         className="roadmap-item-header"
         style={{
           height: `${itemHeight(size)}px`,
           background: color.bg,
           borderLeftColor: color.accent,
         }}
-        onClick={() => setExpanded(!expanded)}
-        aria-expanded={expanded}
       >
-        <span className="chevron">{expanded ? '▾' : '▸'}</span>
-        <span className="item-title">{item.title}</span>
+        <button
+          className="item-toggle"
+          onClick={() => setExpanded(!expanded)}
+          aria-expanded={expanded}
+        >
+          <span className="chevron">{expanded ? '▾' : '▸'}</span>
+          <span className="item-title">{item.title}</span>
+        </button>
         <span className="item-size" style={{ color: color.accent }}>
           {size}
         </span>
-      </button>
+        <span className="move-buttons">
+          <button
+            onClick={onMoveUp}
+            disabled={!onMoveUp}
+            aria-label={`Move ${item.title} up`}
+          >
+            ↑
+          </button>
+          <button
+            onClick={onMoveDown}
+            disabled={!onMoveDown}
+            aria-label={`Move ${item.title} down`}
+          >
+            ↓
+          </button>
+        </span>
+      </div>
 
       {expanded && (
         <ul className="sub-items">

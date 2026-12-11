@@ -29,11 +29,8 @@ body {
 }
 
 .roadmap-item-header {
-  all: unset;
   box-sizing: border-box;
-  width: 100%;
-  padding: 0.75rem 1rem;
-  cursor: pointer;
+  padding: 0.5rem 0.5rem 0.5rem 0.75rem;
   display: flex;
   align-items: flex-start;
   gap: 0.5rem;
@@ -43,9 +40,50 @@ body {
   transition: height 0.2s ease;
 }
 
-.roadmap-item-header:focus-visible {
+.item-toggle {
+  all: unset;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.25rem 0;
+  cursor: pointer;
+}
+
+.item-toggle:focus-visible {
   outline: 2px solid #0969da;
-  border-radius: 6px;
+  border-radius: 4px;
+}
+
+.item-size {
+  padding: 0.25rem 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.move-buttons {
+  display: flex;
+  gap: 0.15rem;
+}
+
+.move-buttons button {
+  font: inherit;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: #656d76;
+  cursor: pointer;
+}
+
+.move-buttons button:hover:not(:disabled) {
+  background: rgba(0, 0, 0, 0.08);
+  color: #1f2328;
+}
+
+.move-buttons button:disabled {
+  opacity: 0.3;
+  cursor: default;
 }
 
 .chevron {
@@ -93,9 +131,7 @@ body {
   flex: 1;
 }
 
-.item-size {
-  font-variant-numeric: tabular-nums;
-}
+
 
 .sub-item-label {
   display: flex;
