@@ -278,3 +278,9 @@ body {
   color: #8c959f;
   cursor: not-allowed;
 }
+
+/* No drop indicator on the item being dragged itself */
+.roadmap-item.dragging::before,
+.roadmap-item.dragging::after {
+  display: none;
+}
