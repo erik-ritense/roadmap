@@ -35,9 +35,13 @@ body {
   padding: 0.75rem 1rem;
   cursor: pointer;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 0.5rem;
   font-weight: 600;
+  background: #ddf4ff;
+  border-left: 4px solid #0969da;
+  border-radius: 6px;
+  transition: height 0.2s ease;
 }
 
 .roadmap-item-header:focus-visible {
@@ -80,31 +84,10 @@ body {
 }
 
 .item-title {
-  flex: 0 0 14rem;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.size-bar-track {
   flex: 1;
-  height: 0.75rem;
-  background: #eaeef2;
-  border-radius: 999px;
-  overflow: hidden;
-}
-
-.size-bar {
-  display: block;
-  height: 100%;
-  background: #0969da;
-  border-radius: 999px;
-  transition: width 0.2s ease;
 }
 
 .item-size {
-  min-width: 2rem;
-  text-align: right;
   font-variant-numeric: tabular-nums;
-  color: #656d76;
+  color: #0969da;
 }
