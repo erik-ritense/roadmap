@@ -1,10 +1,13 @@
 import type { ItemColor } from './colors'
 
+/** Allowed sub-item sizes, 1 (small) to 5 (large) */
+export const SIZES = [1, 2, 3, 4, 5] as const
+export type Size = (typeof SIZES)[number]
+
 export interface SubItem {
   id: string
   title: string
-  /** Effort size, 1 (small) to 5 (large) */
-  size: 1 | 2 | 3 | 4 | 5
+  size: Size
   enabled: boolean
 }
 

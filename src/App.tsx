@@ -4,7 +4,7 @@ import { nextColor } from './colors'
 import { RoadmapItemCard } from './RoadmapItemCard'
 import { sampleRoadmap } from './sampleData'
 import { loadRoadmap, saveRoadmap } from './storage'
-import type { Roadmap } from './types'
+import type { Roadmap, RoadmapItem, Size, SubItem } from './types'
 
 function App() {
   const [roadmap, setRoadmap] = useState<Roadmap>(loadRoadmap)
@@ -32,19 +32,35 @@ function App() {
     ])
   }
 
-  function toggleSubItem(itemId: string, subItemId: string) {
+  /** Apply a change to one roadmap item */
+  function updateItem(itemId: string, change: (item: RoadmapItem) => RoadmapItem) {
     setRoadmap((current) =>
-      current.map((item) =>
-        item.id !== itemId
-          ? item
-          : {
-              ...item,
-              subItems: item.subItems.map((sub) =>
-                sub.id === subItemId ? { ...sub, enabled: !sub.enabled } : sub,
-              ),
-            },
-      ),
+      current.map((item) => (item.id === itemId ? change(item) : item)),
     )
+  }
+
+  /** Apply a change to one sub-item of a roadmap item */
+  function updateSubItem(
+    itemId: string,
+    subItemId: string,
+    change: (sub: SubItem) => SubItem,
+  ) {
+    updateItem(itemId, (item) => ({
+      ...item,
+      subItems: item.subItems.map((sub) =>
+        sub.id === subItemId ? change(sub) : sub,
+      ),
+    }))
+  }
+
+  function addSubItem(itemId: string, title: string, size: Size) {
+    updateItem(itemId, (item) => ({
+      ...item,
+      subItems: [
+        ...item.subItems,
+        { id: crypto.randomUUID(), title, size, enabled: true },
+      ],
+    }))
   }
 
   return (
@@ -55,7 +71,16 @@ function App() {
           <RoadmapItemCard
             key={item.id}
             item={item}
-            onToggleSubItem={(subItemId) => toggleSubItem(item.id, subItemId)}
+            onToggleSubItem={(subItemId) =>
+              updateSubItem(item.id, subItemId, (sub) => ({
+                ...sub,
+                enabled: !sub.enabled,
+              }))
+            }
+            onSetSubItemSize={(subItemId, size) =>
+              updateSubItem(item.id, subItemId, (sub) => ({ ...sub, size }))
+            }
+            onAddSubItem={(title, size) => addSubItem(item.id, title, size)}
           />
         ))}
       </ol>

@@ -72,12 +72,21 @@ body {
 }
 
 .size-badge {
-  min-width: 1.5rem;
-  text-align: center;
+  appearance: none;
+  border: none;
+  font: inherit;
   font-size: 0.8rem;
   font-weight: 600;
+  text-align: center;
+  text-align-last: center;
+  width: 2rem;
   border-radius: 999px;
-  padding: 0.1rem 0.4rem;
+  padding: 0.15rem 0.4rem;
+  cursor: pointer;
+}
+
+.size-badge:focus-visible {
+  outline: 2px solid #0969da;
 }
 
 .item-title {
@@ -154,5 +163,46 @@ body {
 
 .add-item-form button:disabled {
   background: #94d3a2;
+  cursor: not-allowed;
+}
+
+.sub-items-empty {
+  padding: 0.4rem 0.6rem;
+  color: #8c959f;
+  font-style: italic;
+}
+
+.add-sub-item-form {
+  display: flex;
+  gap: 0.4rem;
+  margin-top: 0.25rem;
+}
+
+.add-sub-item-form input,
+.add-sub-item-form select {
+  font: inherit;
+  font-size: 0.9rem;
+  padding: 0.3rem 0.5rem;
+  border: 1px solid #d0d7de;
+  border-radius: 4px;
+  background: #fff;
+}
+
+.add-sub-item-form input {
+  flex: 1;
+}
+
+.add-sub-item-form button {
+  font: inherit;
+  font-size: 0.9rem;
+  padding: 0.3rem 0.75rem;
+  border: 1px solid #d0d7de;
+  border-radius: 4px;
+  background: #f6f8fa;
+  cursor: pointer;
+}
+
+.add-sub-item-form button:disabled {
+  color: #8c959f;
   cursor: not-allowed;
 }
