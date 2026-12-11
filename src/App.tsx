@@ -1,3 +1,4 @@
+import { RoadmapItemCard } from './RoadmapItemCard'
 import { sampleRoadmap } from './sampleData'
 
 function App() {
@@ -6,9 +7,7 @@ function App() {
       <h1>Roadmap</h1>
       <ol className="roadmap">
         {sampleRoadmap.map((item) => (
-          <li key={item.id} className="roadmap-item">
-            {item.title}
-          </li>
+          <RoadmapItemCard key={item.id} item={item} />
         ))}
       </ol>
     </main>
