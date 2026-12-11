@@ -34,7 +34,10 @@ export function RoadmapItemCard({ item }: Props) {
           {item.subItems.map((sub) => (
             <li key={sub.id} className="sub-item">
               <span>{sub.title}</span>
-              <span className="size-badge">{sub.size}</span>
+              <span
+                className="size-badge"
+                style={{ background: color.bg, color: color.accent }}
+              >{sub.size}</span>
             </li>
           ))}
         </ul>
