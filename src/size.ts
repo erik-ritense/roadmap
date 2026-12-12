@@ -14,10 +14,10 @@ export function itemSize(item: RoadmapItem): number {
 export const ROW_HEIGHT_PX = 36
 
 /**
- * Each point above 1 adds half a row: big items stay clearly bigger without getting huge
- * (1 → 36px, 3 → 72px, 8 → 162px).
+ * Each point above 1 adds two thirds of a row: big items stay clearly bigger without
+ * getting huge (1 → 36px, 3 → 84px, 8 → 204px).
  */
-export const PX_PER_EXTRA_POINT = ROW_HEIGHT_PX / 2
+export const PX_PER_EXTRA_POINT = 24
 
 /** Height in pixels of a roadmap item's block (size 0 still gets one row) */
 export function itemHeight(size: number): number {
