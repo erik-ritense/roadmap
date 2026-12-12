@@ -32,6 +32,29 @@ Shared team roadmaps: a React frontend, a Spring Boot backend, Postgres for stor
 
 4. Open http://localhost:5173 and log in with **admin / admin**.
 
+## Docker
+
+One image holds the backend, which also serves the frontend, all on port 8095:
+
+```sh
+docker build -t roadmap .
+docker run -p 8095:8095 \
+  -e DB_URL=jdbc:postgresql://host.docker.internal:5432/roadmap \
+  -e KEYCLOAK_ISSUER_URI=http://localhost:8180/realms/sandbox \
+  -e SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI=http://host.docker.internal:8180/realms/sandbox/protocol/openid-connect/certs \
+  roadmap
+```
+
+Then open http://localhost:8095. Stop `./gradlew bootRun` first, as it uses the same port.
+
+`KEYCLOAK_ISSUER_URI` must be Keycloak's address as the browser sees it (it has to match the tokens).
+Inside the container `localhost` is the container itself, so the signing keys are fetched via
+`host.docker.internal` instead. When the browser and the container reach Keycloak at the same
+address (as in a cloud setup), the `JWK_SET_URI` line isn't needed.
+
+The Keycloak settings for the frontend are built into the image; change them with
+`--build-arg VITE_KEYCLOAK_URL=...` (also `VITE_KEYCLOAK_REALM`, `VITE_KEYCLOAK_CLIENT_ID`).
+
 ## Ports
 
 | Service  | URL                                                     |

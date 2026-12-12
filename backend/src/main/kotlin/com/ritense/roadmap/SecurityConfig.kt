@@ -8,8 +8,9 @@ import org.springframework.security.config.http.SessionCreationPolicy
 import org.springframework.security.web.SecurityFilterChain
 
 /**
- * Every request needs a valid Keycloak access token (`Authorization: Bearer ...`);
+ * API calls (/api/...) need a valid Keycloak access token (`Authorization: Bearer ...`);
  * without one the answer is 401 Unauthorized.
+ * Everything else is the frontend's static files, which must load before the user can log in.
  * No sessions or cookies, so CSRF protection is not needed.
  */
 @Configuration
@@ -18,7 +19,10 @@ class SecurityConfig {
     @Bean
     fun securityFilterChain(http: HttpSecurity): SecurityFilterChain =
         http
-            .authorizeHttpRequests { it.anyRequest().authenticated() }
+            .authorizeHttpRequests {
+                it.requestMatchers("/api/**").authenticated()
+                it.anyRequest().permitAll()
+            }
             .oauth2ResourceServer { it.jwt(withDefaults()) }
             .sessionManagement { it.sessionCreationPolicy(SessionCreationPolicy.STATELESS) }
             .csrf { it.disable() }
