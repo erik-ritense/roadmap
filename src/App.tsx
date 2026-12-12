@@ -2,14 +2,38 @@ import { useEffect, useRef, useState } from 'react'
 import { AddItemForm } from './AddItemForm'
 import { nextColor } from './colors'
 import { exportRoadmap, readRoadmapFile } from './importExport'
+import { UndoToast } from './UndoToast'
 import { RoadmapItemCard } from './RoadmapItemCard'
 import { sampleRoadmap } from './sampleData'
 import { loadRoadmap, saveRoadmap } from './storage'
 import type { DropPosition, SubItemDropTarget, SubItemRef } from './dnd'
 import type { Roadmap, RoadmapItem, Size, SubItem } from './types'
 
+/** How long the undo option stays visible after removing something */
+const UNDO_SECONDS = 8
+
+type Removal =
+  | { kind: 'item'; item: RoadmapItem; index: number }
+  | { kind: 'subItem'; itemId: string; sub: SubItem; index: number }
+
+/** Copy of list with value inserted at index (or at the end if index is too big) */
+function insertAt<T>(list: T[], index: number, value: T): T[] {
+  const at = Math.min(index, list.length)
+  return [...list.slice(0, at), value, ...list.slice(at)]
+}
+
 function App() {
   const [roadmap, setRoadmap] = useState<Roadmap>(loadRoadmap)
+
+  /** The most recent removal, kept for a few seconds so it can be undone */
+  const [lastRemoval, setLastRemoval] = useState<Removal | null>(null)
+
+  // Hide the undo option after a while
+  useEffect(() => {
+    if (!lastRemoval) return
+    const timer = setTimeout(() => setLastRemoval(null), UNDO_SECONDS * 1000)
+    return () => clearTimeout(timer)
+  }, [lastRemoval])
 
   // Save on every change
   useEffect(() => {
@@ -148,14 +172,40 @@ function App() {
   }
 
   function removeItem(itemId: string) {
+    const index = roadmap.findIndex((item) => item.id === itemId)
+    if (index < 0) return
+    setLastRemoval({ kind: 'item', item: roadmap[index], index })
     setRoadmap((current) => current.filter((item) => item.id !== itemId))
   }
 
   function removeSubItem(itemId: string, subItemId: string) {
+    const index =
+      roadmap
+        .find((item) => item.id === itemId)
+        ?.subItems.findIndex((sub) => sub.id === subItemId) ?? -1
+    if (index < 0) return
+    const sub = roadmap.find((item) => item.id === itemId)!.subItems[index]
+    setLastRemoval({ kind: 'subItem', itemId, sub, index })
     updateItem(itemId, (item) => ({
       ...item,
-      subItems: item.subItems.filter((sub) => sub.id !== subItemId),
+      subItems: item.subItems.filter((s) => s.id !== subItemId),
     }))
+  }
+
+  /** Put the last removed item or sub-item back where it was */
+  function undoRemoval() {
+    const removal = lastRemoval
+    if (!removal) return
+    setLastRemoval(null)
+    if (removal.kind === 'item') {
+      setRoadmap((current) => insertAt(current, removal.index, removal.item))
+    } else {
+      // If its roadmap item was removed in the meantime, there's nowhere to put it back
+      updateItem(removal.itemId, (item) => ({
+        ...item,
+        subItems: insertAt(item.subItems, removal.index, removal.sub),
+      }))
+    }
   }
 
   function addSubItem(itemId: string, title: string, size: Size) {
@@ -230,6 +280,16 @@ function App() {
           Reset to sample data
         </button>
       </footer>
+      {lastRemoval && (
+        <UndoToast
+          key={lastRemoval.kind === 'item' ? lastRemoval.item.id : lastRemoval.sub.id}
+          message={`Removed "${
+            lastRemoval.kind === 'item' ? lastRemoval.item.title : lastRemoval.sub.title
+          }"`}
+          onUndo={undoRemoval}
+          onDismiss={() => setLastRemoval(null)}
+        />
+      )}
     </main>
   )
 }

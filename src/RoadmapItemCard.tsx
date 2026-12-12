@@ -105,16 +105,6 @@ export function RoadmapItemCard({
     if (draggedId !== item.id) onDropItem(draggedId, position)
   }
 
-  function handleRemove() {
-    const count = item.subItems.length
-    if (
-      count === 0 ||
-      confirm(`Remove "${item.title}" and its ${count} sub-item${count === 1 ? '' : 's'}?`)
-    ) {
-      onRemove()
-    }
-  }
-
   const classNames = [
     'roadmap-item',
     dragging && 'dragging',
@@ -226,7 +216,7 @@ export function RoadmapItemCard({
           </button>
           <button
             className="remove-button"
-            onClick={handleRemove}
+            onClick={onRemove}
             aria-label={`Remove ${item.title}`}
             title="Remove item"
           >
