@@ -23,13 +23,21 @@ function insertAt<T>(list: T[], index: number, value: T): T[] {
 }
 
 function App() {
-  const { roadmap, setRoadmap, status, reload } = useServerRoadmap()
+  const { roadmap, setRoadmap, status, reload, takeTheirs, keepMine } = useServerRoadmap()
+  const statusBar = (
+    <SyncStatusBar
+      status={status}
+      onReload={reload}
+      onTakeTheirs={takeTheirs}
+      onKeepMine={keepMine}
+    />
+  )
 
   if (roadmap === null) {
     return (
       <main className="app">
         <h1>Roadmap</h1>
-        <SyncStatusBar status={status} onReload={reload} />
+        {statusBar}
       </main>
     )
   }
@@ -37,7 +45,7 @@ function App() {
     <RoadmapEditor
       roadmap={roadmap}
       setRoadmap={setRoadmap}
-      statusBar={<SyncStatusBar status={status} onReload={reload} />}
+      statusBar={statusBar}
     />
   )
 }

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { ConflictError, fetchRoadmap, saveRoadmap } from './api'
+import { ConflictError, fetchRoadmap, saveRoadmap, type ServerRoadmap } from './api'
 import { loadLocalRoadmap } from './storage'
 import type { Roadmap } from './types'
 
@@ -14,11 +14,13 @@ export type SyncStatus =
   | { kind: 'saved' }
   | { kind: 'saving' }
   | { kind: 'saveFailed'; message: string }
-  | { kind: 'conflict' }
+  /** Someone else saved first. Saving is paused until the user picks a version. */
+  | { kind: 'conflict'; theirs: ServerRoadmap }
 
 /**
  * The shared roadmap: loaded from the server, and saved back shortly after every change.
  * `setRoadmap` works like a normal state setter (it is ignored while still loading).
+ * After a conflict, `takeTheirs` or `keepMine` resolves it.
  */
 export function useServerRoadmap() {
   const [roadmap, setRoadmapState] = useState<Roadmap | null>(null)
@@ -67,11 +69,16 @@ export function useServerRoadmap() {
         setStatus({ kind: 'saved' })
         setSaveCount((n) => n + 1)
       } catch (error) {
-        setStatus(
-          error instanceof ConflictError
-            ? { kind: 'conflict' }
-            : { kind: 'saveFailed', message: (error as Error).message },
-        )
+        if (error instanceof ConflictError) {
+          try {
+            setStatus({ kind: 'conflict', theirs: await fetchRoadmap() })
+          } catch (fetchError) {
+            // Can't show their version now; retrying the save will run into the conflict again
+            setStatus({ kind: 'saveFailed', message: (fetchError as Error).message })
+          }
+        } else {
+          setStatus({ kind: 'saveFailed', message: (error as Error).message })
+        }
       } finally {
         savingRef.current = false
       }
@@ -102,5 +109,23 @@ export function useServerRoadmap() {
     void load()
   }, [load])
 
-  return { roadmap, setRoadmap, status, reload }
+  /** Conflict: drop our unsaved changes and show the latest roadmap from the server */
+  const takeTheirs = useCallback(() => {
+    if (status.kind !== 'conflict') return
+    versionRef.current = status.theirs.version
+    savedRef.current = status.theirs.items
+    setRoadmapState(status.theirs.items)
+    setStatus({ kind: 'saved' })
+  }, [status])
+
+  /** Conflict: save our roadmap over theirs */
+  const keepMine = useCallback(() => {
+    if (status.kind !== 'conflict') return
+    // Base our save on their version, so the server accepts it; the save effect then runs
+    versionRef.current = status.theirs.version
+    savedRef.current = status.theirs.items
+    setStatus({ kind: 'saved' })
+  }, [status])
+
+  return { roadmap, setRoadmap, status, reload, takeTheirs, keepMine }
 }

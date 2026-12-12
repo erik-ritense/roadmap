@@ -3,10 +3,12 @@ import type { SyncStatus } from './useServerRoadmap'
 interface Props {
   status: SyncStatus
   onReload: () => void
+  onTakeTheirs: () => void
+  onKeepMine: () => void
 }
 
 /** One line under the title telling whether the roadmap is saved on the server */
-export function SyncStatusBar({ status, onReload }: Props) {
+export function SyncStatusBar({ status, onReload, onTakeTheirs, onKeepMine }: Props) {
   switch (status.kind) {
     case 'loading':
       return <p className="sync-status">Loading…</p>
@@ -32,10 +34,20 @@ export function SyncStatusBar({ status, onReload }: Props) {
     case 'conflict':
       return (
         <p className="sync-status sync-error">
-          Someone else changed the roadmap, so your latest change was not saved.{' '}
-          <button className="link-button" onClick={onReload}>
-            Reload
-          </button>
+          Someone else changed the roadmap at{' '}
+          {new Date(status.theirs.updatedAt).toLocaleTimeString([], {
+            hour: '2-digit',
+            minute: '2-digit',
+          })}
+          , so your changes are not saved yet.{' '}
+          <button className="link-button" onClick={onTakeTheirs}>
+            Use their version
+          </button>{' '}
+          (drops your changes) or{' '}
+          <button className="link-button" onClick={onKeepMine}>
+            Keep mine
+          </button>{' '}
+          (overwrites theirs)
         </p>
       )
   }
