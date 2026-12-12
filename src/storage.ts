@@ -1,3 +1,4 @@
+import { parseRoadmap } from './importExport'
 import { sampleRoadmap } from './sampleData'
 import type { Roadmap } from './types'
 
@@ -9,11 +10,16 @@ export function loadRoadmap(): Roadmap {
   try {
     const raw = localStorage.getItem(STORAGE_KEY)
     if (raw) {
-      const parsed: unknown = JSON.parse(raw)
-      if (Array.isArray(parsed)) return parsed as Roadmap
+      return parseRoadmap(JSON.parse(raw))
     }
   } catch (error) {
-    console.warn('Could not load saved roadmap, using sample data', error)
+    // Keep the unreadable data so it isn't lost when the sample data gets saved
+    const raw = localStorage.getItem(STORAGE_KEY)
+    if (raw) localStorage.setItem(`${STORAGE_KEY}.backup`, raw)
+    console.warn(
+      `Could not load saved roadmap, using sample data. The old data is kept in "${STORAGE_KEY}.backup".`,
+      error,
+    )
   }
   return sampleRoadmap
 }

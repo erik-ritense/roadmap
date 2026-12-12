@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { AddItemForm } from './AddItemForm'
 import { nextColor } from './colors'
+import { exportRoadmap, readRoadmapFile } from './importExport'
 import { RoadmapItemCard } from './RoadmapItemCard'
 import { sampleRoadmap } from './sampleData'
 import { loadRoadmap, saveRoadmap } from './storage'
@@ -14,6 +15,26 @@ function App() {
   useEffect(() => {
     saveRoadmap(roadmap)
   }, [roadmap])
+
+  const fileInputRef = useRef<HTMLInputElement>(null)
+
+  async function handleImportFile(event: React.ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0]
+    event.target.value = '' // so choosing the same file again still triggers
+    if (!file) return
+    try {
+      const imported = await readRoadmapFile(file)
+      if (
+        confirm(
+          `Replace your current roadmap with "${file.name}" (${imported.length} items)?`,
+        )
+      ) {
+        setRoadmap(imported)
+      }
+    } catch (error) {
+      alert(`Could not import "${file.name}":\n${(error as Error).message}`)
+    }
+  }
 
   function resetToSample() {
     if (confirm('Replace your roadmap with the sample data?')) {
@@ -180,6 +201,22 @@ function App() {
       </ol>
       <AddItemForm onAdd={addItem} />
       <footer className="footer">
+        <button className="link-button" onClick={() => exportRoadmap(roadmap)}>
+          Export JSON
+        </button>
+        <button
+          className="link-button"
+          onClick={() => fileInputRef.current?.click()}
+        >
+          Import JSON
+        </button>
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept="application/json,.json"
+          onChange={handleImportFile}
+          hidden
+        />
         <button className="link-button" onClick={resetToSample}>
           Reset to sample data
         </button>
