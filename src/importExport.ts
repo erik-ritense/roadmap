@@ -77,6 +77,7 @@ export function parseRoadmap(data: unknown): Roadmap {
       id: uniqueId(raw.id),
       title: raw.title.trim(),
       color,
+      labels: parseLabels(raw.labels),
       subItems: raw.subItems.map((rawSub, j): SubItem => {
         const subWhere = `Sub-item ${j + 1} of "${raw.title}"`
         if (!isObject(rawSub)) throw new Error(`${subWhere} is not an object.`)
@@ -95,6 +96,20 @@ export function parseRoadmap(data: unknown): Roadmap {
       }),
     }
   })
+}
+
+/** Labels are optional: keep non-empty strings, trimmed, without duplicates */
+function parseLabels(value: unknown): string[] {
+  if (!Array.isArray(value)) return []
+  const labels: string[] = []
+  for (const raw of value) {
+    if (typeof raw !== 'string') continue
+    const label = raw.trim()
+    if (label && !labels.some((l) => l.toLowerCase() === label.toLowerCase())) {
+      labels.push(label)
+    }
+  }
+  return labels
 }
 
 function isObject(value: unknown): value is Record<string, unknown> {

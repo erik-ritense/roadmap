@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { AddSubItemForm } from './AddSubItemForm'
 import { palette } from './colors'
+import { LabelEditor } from './LabelEditor'
 import {
   dropPositionFor,
   hasDragType,
@@ -18,6 +19,8 @@ import type { RoadmapItem, Size } from './types'
 
 interface Props {
   item: RoadmapItem
+  knownLabels: string[]
+  onSetLabels: (labels: string[]) => void
   onToggleSubItem: (subItemId: string) => void
   onSetSubItemSize: (subItemId: string, size: Size) => void
   onAddSubItem: (title: string, size: Size) => void
@@ -36,6 +39,8 @@ interface Props {
 
 export function RoadmapItemCard({
   item,
+  knownLabels,
+  onSetLabels,
   onToggleSubItem,
   onSetSubItemSize,
   onAddSubItem,
@@ -159,6 +164,15 @@ export function RoadmapItemCard({
           >
             <span className="chevron">{expanded ? '▾' : '▸'}</span>
             <span className="item-title">{item.title}</span>
+            {item.labels.length > 0 && (
+              <span className="item-labels">
+                {item.labels.map((label) => (
+                  <span key={label} className="label-chip">
+                    {label}
+                  </span>
+                ))}
+              </span>
+            )}
           </button>
         )}
         <span className="item-size" style={{ color: color.accent }}>
@@ -197,6 +211,14 @@ export function RoadmapItemCard({
           </button>
         </span>
       </div>
+
+      {expanded && (
+        <LabelEditor
+          labels={item.labels}
+          knownLabels={knownLabels}
+          onChange={onSetLabels}
+        />
+      )}
 
       {expanded && (
         <ul className="sub-items">

@@ -15,6 +15,8 @@ export interface RoadmapItem {
   id: string
   title: string
   color: ItemColor
+  /** Free-text labels, e.g. "Q1" or "Security" */
+  labels: string[]
   subItems: SubItem[]
 }
 

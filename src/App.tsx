@@ -36,6 +36,11 @@ function App() {
     }
   }
 
+  /** Every label used on the roadmap, sorted, for suggestions */
+  const knownLabels = [...new Set(roadmap.flatMap((item) => item.labels))].sort(
+    (a, b) => a.localeCompare(b),
+  )
+
   function resetToSample() {
     if (confirm('Replace your roadmap with the sample data?')) {
       setRoadmap(sampleRoadmap)
@@ -49,6 +54,7 @@ function App() {
         id: crypto.randomUUID(),
         title,
         color: nextColor(current.map((item) => item.color)),
+        labels: [],
         subItems: [],
       },
     ])
@@ -170,6 +176,8 @@ function App() {
           <RoadmapItemCard
             key={item.id}
             item={item}
+            knownLabels={knownLabels}
+            onSetLabels={(labels) => updateItem(item.id, (it) => ({ ...it, labels }))}
             onToggleSubItem={(subItemId) =>
               updateSubItem(item.id, subItemId, (sub) => ({
                 ...sub,
