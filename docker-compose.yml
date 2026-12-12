@@ -5,6 +5,10 @@
 #
 # All passwords here are for LOCAL DEVELOPMENT ONLY.
 
+# Fixed project name, so container and volume names don't depend on the folder name.
+# Kept as 'devops-roadmap' (the original folder name) to keep using the existing data volumes.
+name: devops-roadmap
+
 services:
   postgres:
     image: postgres:17
