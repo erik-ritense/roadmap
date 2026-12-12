@@ -54,6 +54,18 @@ export async function createRoadmap(name: string): Promise<ServerRoadmap> {
   return toServerRoadmap(await response.json())
 }
 
+export async function renameRoadmap(id: number, name: string): Promise<RoadmapSummary> {
+  const response = await apiFetch(`/api/roadmaps/${id}`, 'Renaming', {
+    method: 'PATCH',
+    body: JSON.stringify({ name }),
+  })
+  return response.json()
+}
+
+export async function deleteRoadmap(id: number): Promise<void> {
+  await apiFetch(`/api/roadmaps/${id}`, 'Deleting', { method: 'DELETE' })
+}
+
 export async function fetchRoadmap(id: number): Promise<ServerRoadmap> {
   return toServerRoadmap(await (await apiFetch(`/api/roadmaps/${id}`, 'Loading')).json())
 }

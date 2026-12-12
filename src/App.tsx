@@ -9,7 +9,12 @@ import { RoadmapSwitcher } from './RoadmapSwitcher'
 import { SyncStatusBar } from './SyncStatusBar'
 import { useRoadmaps } from './useRoadmaps'
 import { useServerRoadmap } from './useServerRoadmap'
-import { askAndCreateRoadmap } from './newRoadmap'
+import {
+  askAndCreateRoadmap,
+  askAndRenameRoadmap,
+  confirmAndDeleteRoadmap,
+} from './roadmapActions'
+import { RoadmapMenu } from './RoadmapMenu'
 import type { RoadmapSummary } from './api'
 import type { DropPosition, SubItemDropTarget, SubItemRef } from './dnd'
 import type { Roadmap, RoadmapItem, Size, SubItem } from './types'
@@ -28,11 +33,21 @@ function insertAt<T>(list: T[], index: number, value: T): T[] {
 }
 
 function App() {
-  const { roadmaps, selected, select, addAndSelect, error, retry } = useRoadmaps()
+  const { roadmaps, selected, select, addAndSelect, updateInList, removeFromList, error, retry } =
+    useRoadmaps()
 
   async function createRoadmap() {
     const created = await askAndCreateRoadmap()
     if (created) addAndSelect(created)
+  }
+
+  async function renameRoadmap(roadmap: RoadmapSummary) {
+    const renamed = await askAndRenameRoadmap(roadmap)
+    if (renamed) updateInList(renamed)
+  }
+
+  async function deleteRoadmap(roadmap: RoadmapSummary) {
+    if (await confirmAndDeleteRoadmap(roadmap)) removeFromList(roadmap.id)
   }
 
   if (error) {
@@ -82,6 +97,8 @@ function App() {
       roadmaps={roadmaps}
       onSelect={select}
       onCreate={createRoadmap}
+      onRename={() => renameRoadmap(selected)}
+      onDelete={() => deleteRoadmap(selected)}
     />
   )
 }
@@ -94,10 +111,21 @@ interface RoadmapPageProps {
   onSelect: (id: number) => void
   /** Ask for a name, create a new roadmap and switch to it */
   onCreate: () => void
+  /** Ask for a new name for this roadmap */
+  onRename: () => void
+  /** Ask for confirmation and delete this roadmap */
+  onDelete: () => void
 }
 
 /** One roadmap: loads it, saves changes, and shows the editor */
-function RoadmapPage({ roadmap: summary, roadmaps, onSelect, onCreate }: RoadmapPageProps) {
+function RoadmapPage({
+  roadmap: summary,
+  roadmaps,
+  onSelect,
+  onCreate,
+  onRename,
+  onDelete,
+}: RoadmapPageProps) {
   const { roadmap, setRoadmap, status, reload, takeTheirs, keepMine, hasUnsavedChanges } =
     useServerRoadmap(summary.id)
 
@@ -114,12 +142,15 @@ function RoadmapPage({ roadmap: summary, roadmaps, onSelect, onCreate }: Roadmap
   }
 
   const switcher = (
-    <RoadmapSwitcher
-      roadmaps={roadmaps}
-      selectedId={summary.id}
-      onSelect={(id) => canLeave() && onSelect(id)}
-      onCreate={() => canLeave() && onCreate()}
-    />
+    <span className="roadmap-title">
+      <RoadmapSwitcher
+        roadmaps={roadmaps}
+        selectedId={summary.id}
+        onSelect={(id) => canLeave() && onSelect(id)}
+        onCreate={() => canLeave() && onCreate()}
+      />
+      <RoadmapMenu roadmapName={summary.name} onRename={onRename} onDelete={onDelete} />
+    </span>
   )
   const bar = (
     <SyncStatusBar

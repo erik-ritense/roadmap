@@ -46,6 +46,19 @@ class RoadmapRepository(
             .query(Long::class.java)
             .single()
 
+    /** Returns false if the roadmap doesn't exist */
+    fun rename(id: Long, name: String): Boolean =
+        jdbc.sql("UPDATE roadmap SET name = :name WHERE id = :id")
+            .param("id", id)
+            .param("name", name)
+            .update() == 1
+
+    /** Returns false if the roadmap doesn't exist */
+    fun delete(id: Long): Boolean =
+        jdbc.sql("DELETE FROM roadmap WHERE id = :id")
+            .param("id", id)
+            .update() == 1
+
     /**
      * Save the roadmap's items, but only if it is still at [expectedVersion].
      * Returns false when someone else saved in between (or the roadmap doesn't exist).

@@ -693,3 +693,57 @@ body {
 .roadmap-switcher:focus-visible {
   outline: 2px solid var(--accent);
 }
+
+/* Roadmap dropdown with its ⋯ menu */
+.roadmap-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  max-width: 100%;
+}
+
+.roadmap-menu {
+  position: relative;
+  display: inline-flex;
+  font-size: 1rem;
+  font-weight: normal;
+}
+
+.roadmap-menu-popup {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  min-width: 9rem;
+  padding: 0.25rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+}
+
+.roadmap-menu-popup button {
+  font: inherit;
+  font-size: var(--font-md);
+  text-align: left;
+  padding: 0.35rem 0.6rem;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.roadmap-menu-popup button:hover,
+.roadmap-menu-popup button:focus-visible {
+  background: var(--hover);
+  outline: none;
+}
+
+.roadmap-menu-popup button.danger:hover,
+.roadmap-menu-popup button.danger:focus-visible {
+  background: var(--danger-bg);
+  color: var(--danger);
+}

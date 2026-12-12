@@ -66,10 +66,20 @@ export function useRoadmaps() {
     [select],
   )
 
+  /** Show a new name for a roadmap that was renamed */
+  const updateInList = useCallback((roadmap: RoadmapSummary) => {
+    setRoadmaps((list) => list?.map((r) => (r.id === roadmap.id ? roadmap : r)) ?? null)
+  }, [])
+
+  /** Drop a deleted roadmap; if it was the selected one, the first remaining one is shown */
+  const removeFromList = useCallback((id: number) => {
+    setRoadmaps((list) => list?.filter((r) => r.id !== id) ?? null)
+  }, [])
+
   const retry = useCallback(() => {
     setError(null)
     void load()
   }, [load])
 
-  return { roadmaps, selected, select, addAndSelect, error, retry }
+  return { roadmaps, selected, select, addAndSelect, updateInList, removeFromList, error, retry }
 }

@@ -50,17 +50,30 @@ data class RoadmapResponse(
     val items: List<RoadmapItem>,
 )
 
+const val MAX_ROADMAP_NAME_LENGTH = 100
+
+private fun validateRoadmapName(name: String) {
+    require(name.isNotBlank()) { "Roadmap name must not be blank" }
+    require(name.trim().length <= MAX_ROADMAP_NAME_LENGTH) {
+        "Roadmap name must be at most $MAX_ROADMAP_NAME_LENGTH characters"
+    }
+}
+
 /** Body of POST /api/roadmaps */
 data class CreateRoadmapRequest(
     val name: String,
 ) {
     init {
-        require(name.isNotBlank()) { "Roadmap name must not be blank" }
-        require(name.trim().length <= MAX_NAME_LENGTH) { "Roadmap name must be at most $MAX_NAME_LENGTH characters" }
+        validateRoadmapName(name)
     }
+}
 
-    companion object {
-        const val MAX_NAME_LENGTH = 100
+/** Body of PATCH /api/roadmaps/{id}: rename */
+data class RenameRoadmapRequest(
+    val name: String,
+) {
+    init {
+        validateRoadmapName(name)
     }
 }
 
