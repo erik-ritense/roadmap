@@ -28,7 +28,7 @@ services:
       retries: 10
 
   keycloak:
-    image: quay.io/keycloak/keycloak:26.4
+    image: quay.io/keycloak/keycloak:26.8.2
     command: start-dev --import-realm
     environment:
       # Admin console user (master realm): http://localhost:8180/admin
