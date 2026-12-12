@@ -672,3 +672,24 @@ body {
 }
 
 /* The conflict message sits below the add item form instead of under the title */
+
+/* The page title is a dropdown to switch roadmaps */
+.roadmap-switcher {
+  font: inherit;
+  color: inherit;
+  max-width: 100%;
+  margin-left: -0.35rem;
+  padding: 0 0.35rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: transparent;
+  cursor: pointer;
+}
+
+.roadmap-switcher:hover {
+  background: var(--hover);
+}
+
+.roadmap-switcher:focus-visible {
+  outline: 2px solid var(--accent);
+}

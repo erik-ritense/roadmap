@@ -5,8 +5,11 @@ import { nextColor } from './colors'
 import { exportRoadmap, readRoadmapFile } from './importExport'
 import { UndoToast } from './UndoToast'
 import { RoadmapItemCard } from './RoadmapItemCard'
+import { RoadmapSwitcher } from './RoadmapSwitcher'
 import { SyncStatusBar } from './SyncStatusBar'
+import { useRoadmaps } from './useRoadmaps'
 import { useServerRoadmap } from './useServerRoadmap'
+import type { RoadmapSummary } from './api'
 import type { DropPosition, SubItemDropTarget, SubItemRef } from './dnd'
 import type { Roadmap, RoadmapItem, Size, SubItem } from './types'
 
@@ -24,7 +27,79 @@ function insertAt<T>(list: T[], index: number, value: T): T[] {
 }
 
 function App() {
-  const { roadmap, setRoadmap, status, reload, takeTheirs, keepMine } = useServerRoadmap()
+  const { roadmaps, selected, select, error, retry } = useRoadmaps()
+
+  if (error) {
+    return (
+      <main className="app">
+        <Header
+          status={
+            <p className="sync-status sync-error">
+              Could not load the roadmaps: {error}.{' '}
+              <button className="link-button" onClick={retry}>
+                Try again
+              </button>
+            </p>
+          }
+        />
+      </main>
+    )
+  }
+  if (!roadmaps) {
+    return (
+      <main className="app">
+        <Header status={<p className="sync-status">Loading…</p>} />
+      </main>
+    )
+  }
+  if (!selected) {
+    return (
+      <main className="app">
+        <Header status={<p className="sync-status">There are no roadmaps yet.</p>} />
+      </main>
+    )
+  }
+  // key: switching roadmaps starts with a fresh page (no leftover undo, save state, etc.)
+  return (
+    <RoadmapPage
+      key={selected.id}
+      roadmap={selected}
+      roadmaps={roadmaps}
+      onSelect={select}
+    />
+  )
+}
+
+interface RoadmapPageProps {
+  /** The roadmap to show */
+  roadmap: RoadmapSummary
+  /** All roadmaps, to switch between */
+  roadmaps: RoadmapSummary[]
+  onSelect: (id: number) => void
+}
+
+/** One roadmap: loads it, saves changes, and shows the editor */
+function RoadmapPage({ roadmap: summary, roadmaps, onSelect }: RoadmapPageProps) {
+  const { roadmap, setRoadmap, status, reload, takeTheirs, keepMine, hasUnsavedChanges } =
+    useServerRoadmap(summary.id)
+
+  useEffect(() => {
+    document.title = `${summary.name} – Roadmap`
+  }, [summary.name])
+
+  function selectRoadmap(id: number) {
+    if (
+      hasUnsavedChanges() &&
+      !confirm('Your latest changes are not saved yet. Switch roadmap anyway and lose them?')
+    ) {
+      return
+    }
+    onSelect(id)
+  }
+
+  const switcher = (
+    <RoadmapSwitcher roadmaps={roadmaps} selectedId={summary.id} onSelect={selectRoadmap} />
+  )
   const bar = (
     <SyncStatusBar
       status={status}
@@ -41,7 +116,7 @@ function App() {
   if (roadmap === null) {
     return (
       <main className="app">
-        <Header status={statusBar} />
+        <Header title={switcher} status={statusBar} />
       </main>
     )
   }
@@ -49,17 +124,23 @@ function App() {
     <RoadmapEditor
       roadmap={roadmap}
       setRoadmap={setRoadmap}
-      statusBar={statusBar}
+      header={<Header title={switcher} status={statusBar} />}
       conflictBar={conflictBar}
     />
   )
 }
 
-/** Top bar: title, save status, and the logged-in user with a logout link */
-function Header({ status }: { status: React.ReactNode }) {
+interface HeaderProps {
+  /** Defaults to the app name */
+  title?: React.ReactNode
+  status: React.ReactNode
+}
+
+/** Top bar: title (the roadmap switcher), save status, and the logged-in user with a logout link */
+function Header({ title = 'Roadmap', status }: HeaderProps) {
   return (
     <header className="app-header">
-      <h1>Roadmap</h1>
+      <h1>{title}</h1>
       <div className="app-header-meta">
         {status}
         <span className="user">
@@ -76,11 +157,11 @@ function Header({ status }: { status: React.ReactNode }) {
 interface RoadmapEditorProps {
   roadmap: Roadmap
   setRoadmap: (action: Roadmap | ((current: Roadmap) => Roadmap)) => void
-  statusBar: React.ReactNode
+  header: React.ReactNode
   conflictBar: React.ReactNode
 }
 
-function RoadmapEditor({ roadmap, setRoadmap, statusBar, conflictBar }: RoadmapEditorProps) {
+function RoadmapEditor({ roadmap, setRoadmap, header, conflictBar }: RoadmapEditorProps) {
 
   /** The most recent removal, kept for a few seconds so it can be undone */
   const [lastRemoval, setLastRemoval] = useState<Removal | null>(null)
@@ -266,7 +347,7 @@ function RoadmapEditor({ roadmap, setRoadmap, statusBar, conflictBar }: RoadmapE
 
   return (
     <main className="app">
-      <Header status={statusBar} />
+      {header}
       <ol className="roadmap">
         {roadmap.map((item, index) => (
           <RoadmapItemCard

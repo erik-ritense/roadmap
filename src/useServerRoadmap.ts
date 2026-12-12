@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { ConflictError, fetchRoadmap, fetchRoadmaps, saveRoadmap, type ServerRoadmap } from './api'
+import { ConflictError, fetchRoadmap, saveRoadmap, type ServerRoadmap } from './api'
 import type { Roadmap } from './types'
 
 /** Wait this long after the last change before saving, so quick edits are saved together */
@@ -17,16 +17,15 @@ export type SyncStatus =
   | { kind: 'conflict'; theirs: ServerRoadmap }
 
 /**
- * The shared roadmap: loaded from the server, and saved back shortly after every change.
+ * One shared roadmap: loaded from the server, and saved back shortly after every change.
+ * To work on another roadmap, remount the component using this (e.g. with `key={roadmapId}`).
  * `setRoadmap` works like a normal state setter (it is ignored while still loading).
  * After a conflict, `takeTheirs` or `keepMine` resolves it.
  */
-export function useServerRoadmap() {
+export function useServerRoadmap(roadmapId: number) {
   const [roadmap, setRoadmapState] = useState<Roadmap | null>(null)
   const [status, setStatus] = useState<SyncStatus>({ kind: 'loading' })
 
-  /** Which roadmap we're working on (for now: the first one) */
-  const idRef = useRef(0)
   /** Server version our current state is based on */
   const versionRef = useRef(0)
   /** The roadmap as last loaded from / saved to the server */
@@ -37,22 +36,16 @@ export function useServerRoadmap() {
 
   const load = useCallback(
     () =>
-      fetchRoadmaps()
-        .then((list) => {
-          if (list.length === 0) throw new Error('There are no roadmaps')
-          idRef.current = list[0].id
-          return fetchRoadmap(idRef.current)
-        })
-        .then(
-          (server) => {
-            versionRef.current = server.version
-            savedRef.current = server.items
-            setRoadmapState(server.items)
-            setStatus({ kind: 'saved' })
-          },
-          (error: Error) => setStatus({ kind: 'loadFailed', message: error.message }),
-        ),
-    [],
+      fetchRoadmap(roadmapId).then(
+        (server) => {
+          versionRef.current = server.version
+          savedRef.current = server.items
+          setRoadmapState(server.items)
+          setStatus({ kind: 'saved' })
+        },
+        (error: Error) => setStatus({ kind: 'loadFailed', message: error.message }),
+      ),
+    [roadmapId],
   )
 
   useEffect(() => {
@@ -67,7 +60,7 @@ export function useServerRoadmap() {
       savingRef.current = true
       setStatus({ kind: 'saving' })
       try {
-        const saved = await saveRoadmap(idRef.current, versionRef.current, roadmap)
+        const saved = await saveRoadmap(roadmapId, versionRef.current, roadmap)
         versionRef.current = saved.version
         savedRef.current = roadmap
         setStatus({ kind: 'saved' })
@@ -75,7 +68,7 @@ export function useServerRoadmap() {
       } catch (error) {
         if (error instanceof ConflictError) {
           try {
-            setStatus({ kind: 'conflict', theirs: await fetchRoadmap(idRef.current) })
+            setStatus({ kind: 'conflict', theirs: await fetchRoadmap(roadmapId) })
           } catch (fetchError) {
             // Can't show their version now; retrying the save will run into the conflict again
             setStatus({ kind: 'saveFailed', message: (fetchError as Error).message })
@@ -89,7 +82,7 @@ export function useServerRoadmap() {
     }, status.kind === 'saveFailed' ? RETRY_DELAY_MS : SAVE_DELAY_MS)
     return () => clearTimeout(timer)
     // status.kind is a dependency so a change made during a save is picked up afterwards
-  }, [roadmap, saveCount, status.kind])
+  }, [roadmap, saveCount, status.kind, roadmapId])
 
   // Warn before closing the tab while changes are not saved yet
   useEffect(() => {
@@ -131,5 +124,11 @@ export function useServerRoadmap() {
     setStatus({ kind: 'saved' })
   }, [status])
 
-  return { roadmap, setRoadmap, status, reload, takeTheirs, keepMine }
+  /** True while there are changes that are not on the server yet */
+  const hasUnsavedChanges = useCallback(
+    () => roadmap !== null && roadmap !== savedRef.current,
+    [roadmap],
+  )
+
+  return { roadmap, setRoadmap, status, reload, takeTheirs, keepMine, hasUnsavedChanges }
 }
