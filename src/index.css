@@ -137,6 +137,9 @@ body {
 }
 
 .sub-item {
+  position: relative;
+  gap: 0.5rem;
+  cursor: grab;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -283,4 +286,39 @@ body {
 .roadmap-item.dragging::before,
 .roadmap-item.dragging::after {
   display: none;
+}
+
+/* Sub-item drag and drop */
+.sub-item.dragging {
+  opacity: 0.4;
+}
+
+.sub-item.drop-before::before,
+.sub-item.drop-after::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  border-radius: 1px;
+  background: #0969da;
+}
+
+.sub-item.drop-before::before {
+  top: -3px;
+}
+
+.sub-item.drop-after::after {
+  bottom: -3px;
+}
+
+.sub-item.dragging::before,
+.sub-item.dragging::after {
+  display: none;
+}
+
+/* Item highlighted while a sub-item is dragged over it */
+.roadmap-item.sub-item-over {
+  outline: 2px dashed;
+  outline-offset: 2px;
 }

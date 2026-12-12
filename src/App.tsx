@@ -4,7 +4,7 @@ import { nextColor } from './colors'
 import { RoadmapItemCard } from './RoadmapItemCard'
 import { sampleRoadmap } from './sampleData'
 import { loadRoadmap, saveRoadmap } from './storage'
-import type { DropPosition } from './dnd'
+import type { DropPosition, SubItemDropTarget, SubItemRef } from './dnd'
 import type { Roadmap, RoadmapItem, Size, SubItem } from './types'
 
 function App() {
@@ -83,6 +83,43 @@ function App() {
     })
   }
 
+  /** Move a sub-item to another (or the same) item, at the end or next to a target sub-item */
+  function moveSubItem(
+    from: SubItemRef,
+    toItemId: string,
+    target?: SubItemDropTarget,
+  ) {
+    if (target?.subItemId === from.subItemId) return
+    setRoadmap((current) => {
+      const sub = current
+        .find((item) => item.id === from.itemId)
+        ?.subItems.find((s) => s.id === from.subItemId)
+      if (!sub) return current
+
+      // 1. Remove it from where it was
+      const removed = current.map((item) =>
+        item.id === from.itemId
+          ? { ...item, subItems: item.subItems.filter((s) => s.id !== sub.id) }
+          : item,
+      )
+
+      // 2. Insert it into the target item
+      return removed.map((item) => {
+        if (item.id !== toItemId) return item
+        const subItems = [...item.subItems]
+        let insertAt = subItems.length
+        if (target) {
+          const targetIndex = subItems.findIndex((s) => s.id === target.subItemId)
+          if (targetIndex >= 0) {
+            insertAt = target.position === 'before' ? targetIndex : targetIndex + 1
+          }
+        }
+        subItems.splice(insertAt, 0, sub)
+        return { ...item, subItems }
+      })
+    })
+  }
+
   function addSubItem(itemId: string, title: string, size: Size) {
     updateItem(itemId, (item) => ({
       ...item,
@@ -120,6 +157,7 @@ function App() {
             onDropItem={(draggedId, position) =>
               moveItemTo(draggedId, item.id, position)
             }
+            onDropSubItem={(from, target) => moveSubItem(from, item.id, target)}
           />
         ))}
       </ol>

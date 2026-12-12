@@ -1,9 +1,18 @@
 import { useState } from 'react'
 import { AddSubItemForm } from './AddSubItemForm'
 import { palette } from './colors'
-import { dropPositionFor, ITEM_DRAG_TYPE, type DropPosition } from './dnd'
+import {
+  dropPositionFor,
+  hasDragType,
+  ITEM_DRAG_TYPE,
+  readSubItemRef,
+  SUB_ITEM_DRAG_TYPE,
+  type DropPosition,
+  type SubItemDropTarget,
+  type SubItemRef,
+} from './dnd'
 import { itemHeight, itemSize } from './size'
-import { SizeSelect } from './SizeSelect'
+import { SubItemRow } from './SubItemRow'
 import type { RoadmapItem, Size } from './types'
 
 interface Props {
@@ -16,6 +25,8 @@ interface Props {
   onMoveDown?: () => void
   /** Another item was dropped on this one */
   onDropItem: (draggedItemId: string, position: DropPosition) => void
+  /** A sub-item was dropped into this item (target undefined = at the end) */
+  onDropSubItem: (from: SubItemRef, target?: SubItemDropTarget) => void
 }
 
 export function RoadmapItemCard({
@@ -26,28 +37,46 @@ export function RoadmapItemCard({
   onMoveUp,
   onMoveDown,
   onDropItem,
+  onDropSubItem,
 }: Props) {
   const [expanded, setExpanded] = useState(false)
   const size = itemSize(item)
   const color = palette[item.color]
   const [dragging, setDragging] = useState(false)
   const [dropPosition, setDropPosition] = useState<DropPosition | null>(null)
+  /** A sub-item is dragged over this item (and would be appended to it) */
+  const [subItemOver, setSubItemOver] = useState(false)
 
   function handleDragOver(event: React.DragEvent<HTMLLIElement>) {
-    if (!event.dataTransfer.types.includes(ITEM_DRAG_TYPE)) return
-    event.preventDefault() // allow dropping here
-    event.dataTransfer.dropEffect = 'move'
-    setDropPosition(dropPositionFor(event))
+    if (hasDragType(event, ITEM_DRAG_TYPE)) {
+      event.preventDefault() // allow dropping here
+      event.dataTransfer.dropEffect = 'move'
+      setDropPosition(dropPositionFor(event))
+    } else if (hasDragType(event, SUB_ITEM_DRAG_TYPE)) {
+      event.preventDefault()
+      event.dataTransfer.dropEffect = 'move'
+      setSubItemOver(true)
+    }
   }
 
   function handleDragLeave(event: React.DragEvent<HTMLLIElement>) {
     // Ignore leave events caused by moving over child elements
     if (!event.currentTarget.contains(event.relatedTarget as Node)) {
       setDropPosition(null)
+      setSubItemOver(false)
     }
   }
 
   function handleDrop(event: React.DragEvent<HTMLLIElement>) {
+    setSubItemOver(false)
+    if (event.defaultPrevented) return // already handled by a sub-item row
+    const from = readSubItemRef(event)
+    if (from) {
+      // Dropped on the item itself (header or empty space): append to the end
+      event.preventDefault()
+      onDropSubItem(from)
+      return
+    }
     const draggedId = event.dataTransfer.getData(ITEM_DRAG_TYPE)
     if (!draggedId) return
     event.preventDefault()
@@ -60,6 +89,7 @@ export function RoadmapItemCard({
     'roadmap-item',
     dragging && 'dragging',
     dropPosition && `drop-${dropPosition}`,
+    subItemOver && 'sub-item-over',
   ]
     .filter(Boolean)
     .join(' ')
@@ -67,6 +97,7 @@ export function RoadmapItemCard({
   return (
     <li
       className={classNames}
+      style={subItemOver ? { outlineColor: color.accent } : undefined}
       onDragOver={handleDragOver}
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
@@ -121,27 +152,17 @@ export function RoadmapItemCard({
       {expanded && (
         <ul className="sub-items">
           {item.subItems.map((sub) => (
-            <li
+            <SubItemRow
               key={sub.id}
-              className={sub.enabled ? 'sub-item' : 'sub-item disabled'}
-            >
-              <label className="sub-item-label">
-                <input
-                  type="checkbox"
-                  checked={sub.enabled}
-                  onChange={() => onToggleSubItem(sub.id)}
-                  style={{ accentColor: color.accent }}
-                />
-                <span className="sub-item-title">{sub.title}</span>
-              </label>
-              <SizeSelect
-                className="size-badge"
-                style={{ background: color.bg, color: color.accent }}
-                value={sub.size}
-                onChange={(size) => onSetSubItemSize(sub.id, size)}
-                label={`Size of ${sub.title}`}
-              />
-            </li>
+              itemId={item.id}
+              sub={sub}
+              color={color}
+              onToggle={() => onToggleSubItem(sub.id)}
+              onSetSize={(size) => onSetSubItemSize(sub.id, size)}
+              onDropSubItem={(from, position) =>
+                onDropSubItem(from, { subItemId: sub.id, position })
+              }
+            />
           ))}
           {item.subItems.length === 0 && (
             <li className="sub-items-empty">No sub-items yet</li>
