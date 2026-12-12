@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { AddSubItemForm } from './AddSubItemForm'
-import { palette } from './colors'
+import { ColorPicker } from './ColorPicker'
+import { palette, type ItemColor } from './colors'
 import { LabelEditor } from './LabelEditor'
 import {
   dropPositionFor,
@@ -33,6 +34,7 @@ interface Props {
   onDropSubItem: (from: SubItemRef, target?: SubItemDropTarget) => void
   onRemove: () => void
   onRename: (title: string) => void
+  onSetColor: (color: ItemColor) => void
   onRemoveSubItem: (subItemId: string) => void
   onRenameSubItem: (subItemId: string, title: string) => void
 }
@@ -50,6 +52,7 @@ export function RoadmapItemCard({
   onDropSubItem,
   onRemove,
   onRename,
+  onSetColor,
   onRemoveSubItem,
   onRenameSubItem,
 }: Props) {
@@ -208,6 +211,11 @@ export function RoadmapItemCard({
           >
             ↓
           </button>
+          <ColorPicker
+            value={item.color}
+            onChange={onSetColor}
+            itemTitle={item.title}
+          />
           <button
             onClick={() => setEditing(true)}
             disabled={editing}

@@ -200,6 +200,7 @@ function App() {
             onDropSubItem={(from, target) => moveSubItem(from, item.id, target)}
             onRemove={() => removeItem(item.id)}
             onRename={(title) => updateItem(item.id, (it) => ({ ...it, title }))}
+            onSetColor={(color) => updateItem(item.id, (it) => ({ ...it, color }))}
             onRemoveSubItem={(subItemId) => removeSubItem(item.id, subItemId)}
             onRenameSubItem={(subItemId, title) =>
               updateSubItem(item.id, subItemId, (sub) => ({ ...sub, title }))
