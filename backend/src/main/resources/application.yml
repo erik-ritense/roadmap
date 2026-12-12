@@ -1,0 +1,26 @@
+# Defaults match docker-compose.yml for local development.
+# Override any of them with environment variables, e.g. DB_URL, DB_USERNAME, DB_PASSWORD, SERVER_PORT.
+
+spring:
+  application:
+    name: roadmap-backend
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/roadmap}
+    username: ${DB_USERNAME:roadmap}
+    password: ${DB_PASSWORD:roadmap}
+  flyway:
+    # Migrations live in src/main/resources/db/migration (V1__..., V2__...)
+    locations: classpath:db/migration
+
+server:
+  port: ${SERVER_PORT:8095}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      # Shows database status etc. Fine for local dev; restrict before going to production.
+      show-details: always
