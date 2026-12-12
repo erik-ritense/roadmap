@@ -9,7 +9,7 @@ import org.springframework.security.web.SecurityFilterChain
 
 /**
  * API calls (/api/...) need a valid Keycloak access token (`Authorization: Bearer ...`);
- * without one the answer is 401 Unauthorized.
+ * without one the answer is 401 Unauthorized. Except /api/config, which is needed to log in.
  * Everything else is the frontend's static files, which must load before the user can log in.
  * No sessions or cookies, so CSRF protection is not needed.
  */
@@ -20,6 +20,7 @@ class SecurityConfig {
     fun securityFilterChain(http: HttpSecurity): SecurityFilterChain =
         http
             .authorizeHttpRequests {
+                it.requestMatchers("/api/config").permitAll()
                 it.requestMatchers("/api/**").authenticated()
                 it.anyRequest().permitAll()
             }

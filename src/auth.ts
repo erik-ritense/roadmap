@@ -1,18 +1,21 @@
 import Keycloak from 'keycloak-js'
 
-/**
- * Login through Keycloak (authorization code flow with PKCE).
- * Defaults match docker-compose.yml; set VITE_KEYCLOAK_URL, VITE_KEYCLOAK_REALM and
- * VITE_KEYCLOAK_CLIENT_ID (e.g. in a .env file) for another environment.
- */
-const keycloak = new Keycloak({
-  url: import.meta.env.VITE_KEYCLOAK_URL ?? 'http://localhost:8180',
-  realm: import.meta.env.VITE_KEYCLOAK_REALM ?? 'sandbox',
-  clientId: import.meta.env.VITE_KEYCLOAK_CLIENT_ID ?? 'roadmap-frontend',
-})
+/** Settings from the backend (GET /api/config), so one build works in every environment */
+interface FrontendConfig {
+  keycloak: { url: string; realm: string; clientId: string }
+}
 
-/** Log in (redirecting to Keycloak if needed). Call once, before rendering the app. */
+let keycloak: Keycloak
+
+/**
+ * Log in through Keycloak (authorization code flow with PKCE), redirecting to it if needed.
+ * Call once, before rendering the app.
+ */
 export async function initAuth(): Promise<void> {
+  const response = await fetch('/api/config')
+  if (!response.ok) throw new Error(`Loading the configuration failed (${response.status})`)
+  const config: FrontendConfig = await response.json()
+  keycloak = new Keycloak(config.keycloak)
   await keycloak.init({ onLoad: 'login-required', pkceMethod: 'S256' })
 }
 

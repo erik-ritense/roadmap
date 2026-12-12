@@ -11,10 +11,6 @@ RUN npm ci
 COPY index.html tsconfig*.json vite.config.ts ./
 COPY public ./public
 COPY src ./src
-# Keycloak settings are baked into the JavaScript at build time
-ARG VITE_KEYCLOAK_URL=http://localhost:8180
-ARG VITE_KEYCLOAK_REALM=sandbox
-ARG VITE_KEYCLOAK_CLIENT_ID=roadmap-frontend
 RUN npm run build
 
 # --- 2. Backend: build the jar, with the frontend inside as static resources ---

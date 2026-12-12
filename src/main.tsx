@@ -20,7 +20,7 @@ initAuth().then(
       <main className="app">
         <h1>Roadmap</h1>
         <p className="sync-status sync-error">
-          Could not reach the login server. Is Keycloak running? Reload the page to try again.
+          Could not reach the login server. Are the backend and Keycloak running? Reload the page to try again.
         </p>
       </main>,
     )

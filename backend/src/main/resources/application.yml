@@ -1,6 +1,6 @@
 # Defaults match docker-compose.yml for local development.
 # Override any of them with environment variables, e.g. DB_URL, DB_USERNAME, DB_PASSWORD, SERVER_PORT,
-# KEYCLOAK_ISSUER_URI.
+# KEYCLOAK_ISSUER_URI, KEYCLOAK_CLIENT_ID.
 
 spring:
   application:
@@ -18,6 +18,11 @@ spring:
   flyway:
     # Migrations live in src/main/resources/db/migration (V1__..., V2__...)
     locations: classpath:db/migration
+
+roadmap:
+  keycloak:
+    # The Keycloak client the frontend logs in with (sent to the browser via /api/config)
+    client-id: ${KEYCLOAK_CLIENT_ID:roadmap-frontend}
 
 server:
   port: ${SERVER_PORT:8095}

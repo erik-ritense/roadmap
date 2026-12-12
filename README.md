@@ -52,9 +52,6 @@ Inside the container `localhost` is the container itself, so the signing keys ar
 `host.docker.internal` instead. When the browser and the container reach Keycloak at the same
 address (as in a cloud setup), the `JWK_SET_URI` line isn't needed.
 
-The Keycloak settings for the frontend are built into the image; change them with
-`--build-arg VITE_KEYCLOAK_URL=...` (also `VITE_KEYCLOAK_REALM`, `VITE_KEYCLOAK_CLIENT_ID`).
-
 ## Ports
 
 | Service  | URL                                                     |
@@ -68,8 +65,9 @@ The Keycloak settings for the frontend are built into the image; change them wit
 
 Defaults match `docker-compose.yml`. For another environment, set:
 
-- Backend: `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `SERVER_PORT`, `KEYCLOAK_ISSUER_URI`
-- Frontend (e.g. in `.env`): `VITE_KEYCLOAK_URL`, `VITE_KEYCLOAK_REALM`, `VITE_KEYCLOAK_CLIENT_ID`
+`DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `SERVER_PORT`, `KEYCLOAK_ISSUER_URI`, `KEYCLOAK_CLIENT_ID`.
+
+The frontend gets its Keycloak settings from the backend (`GET /api/config`), so it needs no configuration.
 
 ## Reset
 
