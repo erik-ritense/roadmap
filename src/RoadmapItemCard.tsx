@@ -55,6 +55,8 @@ export function RoadmapItemCard({
 }: Props) {
   const [expanded, setExpanded] = useState(false)
   const [editing, setEditing] = useState(false)
+  /** Bumped by the "+ label" button to put the cursor in the label field */
+  const [labelFocusRequest, setLabelFocusRequest] = useState(0)
   const size = itemSize(item)
   const color = palette[item.color]
   const [dragging, setDragging] = useState(false)
@@ -164,17 +166,30 @@ export function RoadmapItemCard({
           >
             <span className="chevron">{expanded ? '▾' : '▸'}</span>
             <span className="item-title">{item.title}</span>
-            {item.labels.length > 0 && (
-              <span className="item-labels">
-                {item.labels.map((label) => (
-                  <span key={label} className="label-chip">
-                    {label}
-                  </span>
-                ))}
-              </span>
-            )}
           </button>
         )}
+        <span className="item-labels">
+          {item.labels.map((label) => (
+            <span key={label} className="label-chip">
+              {label}
+            </span>
+          ))}
+          <button
+            className="label-chip add-label-chip"
+            onClick={() => {
+              setExpanded(true)
+              setLabelFocusRequest((n) => n + 1)
+            }}
+            aria-label={`Add label to ${item.title}`}
+          >
+            + label
+          </button>
+        </span>
+        {/* Empty space in the header also opens/closes the item */}
+        <span
+          className="header-spacer"
+          onClick={() => !editing && setExpanded(!expanded)}
+        />
         <span className="item-size" style={{ color: color.accent }}>
           {size}
         </span>
@@ -214,6 +229,7 @@ export function RoadmapItemCard({
 
       {expanded && (
         <LabelEditor
+          focusRequest={labelFocusRequest}
           labels={item.labels}
           knownLabels={knownLabels}
           onChange={onSetLabels}

@@ -1,16 +1,23 @@
-import { useId, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 
 interface Props {
   labels: string[]
   /** All labels used anywhere on the roadmap, offered as suggestions */
   knownLabels: string[]
   onChange: (labels: string[]) => void
+  /** When this number goes up, the add-label field gets focus */
+  focusRequest: number
 }
 
 /** Label chips with a remove (×) button, plus a field to add a label */
-export function LabelEditor({ labels, knownLabels, onChange }: Props) {
+export function LabelEditor({ labels, knownLabels, onChange, focusRequest }: Props) {
   const [text, setText] = useState('')
   const listId = useId()
+  const inputRef = useRef<HTMLInputElement>(null)
+
+  useEffect(() => {
+    if (focusRequest > 0) inputRef.current?.focus()
+  }, [focusRequest])
 
   const hasLabel = (label: string) =>
     labels.some((l) => l.toLowerCase() === label.toLowerCase())
@@ -42,6 +49,7 @@ export function LabelEditor({ labels, knownLabels, onChange }: Props) {
       ))}
       <form onSubmit={addLabel}>
         <input
+          ref={inputRef}
           type="text"
           value={text}
           onChange={(e) => setText(e.target.value)}

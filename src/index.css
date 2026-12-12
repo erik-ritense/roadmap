@@ -78,7 +78,8 @@ body {
 
 .item-toggle {
   all: unset;
-  flex: 1;
+  flex: 0 1 auto; /* title takes its own width; labels follow it */
+  min-width: 0; /* let long titles shrink instead of overflowing */
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -412,12 +413,17 @@ body {
 }
 
 /* Labels */
-.item-toggle {
-  min-width: 0; /* let long titles/labels shrink instead of overflowing */
+.header-spacer {
+  flex: 1;
+  align-self: stretch;
+  cursor: pointer;
 }
 
 .item-labels {
   display: flex;
+  align-items: center;
+  min-height: 1.75rem; /* line up with the title */
+  flex-shrink: 0;
   gap: 0.25rem;
   min-width: 0;
   overflow: hidden;
@@ -482,4 +488,18 @@ body {
   outline: 2px solid #0969da;
   outline-offset: -1px;
   border-style: solid;
+}
+
+.add-label-chip {
+  font: inherit;
+  font-size: 0.75rem;
+  cursor: pointer;
+  background: transparent;
+  border-style: dashed;
+  color: #8c959f;
+}
+
+.add-label-chip:hover {
+  background: rgba(255, 255, 255, 0.7);
+  color: #1f2328;
 }
