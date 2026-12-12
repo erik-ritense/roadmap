@@ -1,4 +1,4 @@
-package com.example.roadmap
+package com.ritense.roadmap
 
 import org.springframework.boot.autoconfigure.SpringBootApplication
 import org.springframework.boot.runApplication

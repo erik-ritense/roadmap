@@ -1,4 +1,4 @@
-package com.example.roadmap
+package com.ritense.roadmap
 
 import org.junit.jupiter.api.Test
 import org.springframework.boot.test.context.SpringBootTest
