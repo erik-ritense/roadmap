@@ -1,5 +1,6 @@
 # Defaults match docker-compose.yml for local development.
-# Override any of them with environment variables, e.g. DB_URL, DB_USERNAME, DB_PASSWORD, SERVER_PORT.
+# Override any of them with environment variables, e.g. DB_URL, DB_USERNAME, DB_PASSWORD, SERVER_PORT,
+# KEYCLOAK_ISSUER_URI.
 
 spring:
   application:
@@ -8,6 +9,12 @@ spring:
     url: ${DB_URL:jdbc:postgresql://localhost:5432/roadmap}
     username: ${DB_USERNAME:roadmap}
     password: ${DB_PASSWORD:roadmap}
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          # API calls need an access token from this Keycloak realm (checked: signature, expiry, issuer)
+          issuer-uri: ${KEYCLOAK_ISSUER_URI:http://localhost:8180/realms/sandbox}
   flyway:
     # Migrations live in src/main/resources/db/migration (V1__..., V2__...)
     locations: classpath:db/migration
