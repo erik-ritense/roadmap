@@ -13,6 +13,7 @@ import {
 } from './dnd'
 import { itemHeight, itemSize } from './size'
 import { SubItemRow } from './SubItemRow'
+import { TitleEditor } from './TitleEditor'
 import type { RoadmapItem, Size } from './types'
 
 interface Props {
@@ -28,6 +29,7 @@ interface Props {
   /** A sub-item was dropped into this item (target undefined = at the end) */
   onDropSubItem: (from: SubItemRef, target?: SubItemDropTarget) => void
   onRemove: () => void
+  onRename: (title: string) => void
   onRemoveSubItem: (subItemId: string) => void
 }
 
@@ -41,9 +43,11 @@ export function RoadmapItemCard({
   onDropItem,
   onDropSubItem,
   onRemove,
+  onRename,
   onRemoveSubItem,
 }: Props) {
   const [expanded, setExpanded] = useState(false)
+  const [editing, setEditing] = useState(false)
   const size = itemSize(item)
   const color = palette[item.color]
   const [dragging, setDragging] = useState(false)
@@ -118,7 +122,7 @@ export function RoadmapItemCard({
     >
       <div
         className="roadmap-item-header"
-        draggable
+        draggable={!editing} // otherwise selecting text in the field starts a drag
         onDragStart={(event) => {
           event.dataTransfer.setData(ITEM_DRAG_TYPE, item.id)
           event.dataTransfer.effectAllowed = 'move'
@@ -134,18 +138,31 @@ export function RoadmapItemCard({
         <span className="drag-handle" aria-hidden="true">
           ⠿
         </span>
-        <button
-          className="item-toggle"
-          onClick={() => setExpanded(!expanded)}
-          aria-expanded={expanded}
-        >
-          <span className="chevron">{expanded ? '▾' : '▸'}</span>
-          <span className="item-title">{item.title}</span>
-        </button>
+        {editing ? (
+          <TitleEditor
+            initialTitle={item.title}
+            onSave={(title) => {
+              onRename(title)
+              setEditing(false)
+            }}
+            onCancel={() => setEditing(false)}
+            label={`New title for ${item.title}`}
+          />
+        ) : (
+          <button
+            className="item-toggle"
+            onClick={() => setExpanded(!expanded)}
+            onDoubleClick={() => setEditing(true)}
+            aria-expanded={expanded}
+          >
+            <span className="chevron">{expanded ? '▾' : '▸'}</span>
+            <span className="item-title">{item.title}</span>
+          </button>
+        )}
         <span className="item-size" style={{ color: color.accent }}>
           {size}
         </span>
-        <span className="move-buttons">
+        <span className="item-actions">
           <button
             onClick={onMoveUp}
             disabled={!onMoveUp}
@@ -159,6 +176,14 @@ export function RoadmapItemCard({
             aria-label={`Move ${item.title} down`}
           >
             ↓
+          </button>
+          <button
+            onClick={() => setEditing(true)}
+            disabled={editing}
+            aria-label={`Rename ${item.title}`}
+            title="Rename item"
+          >
+            ✎
           </button>
           <button
             className="remove-button"

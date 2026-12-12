@@ -170,6 +170,7 @@ function App() {
             }
             onDropSubItem={(from, target) => moveSubItem(from, item.id, target)}
             onRemove={() => removeItem(item.id)}
+            onRename={(title) => updateItem(item.id, (it) => ({ ...it, title }))}
             onRemoveSubItem={(subItemId) => removeSubItem(item.id, subItemId)}
           />
         ))}

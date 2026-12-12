@@ -96,12 +96,12 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-.move-buttons {
+.item-actions {
   display: flex;
   gap: 0.15rem;
 }
 
-.move-buttons button {
+.item-actions button {
   font: inherit;
   width: 1.75rem;
   height: 1.75rem;
@@ -112,12 +112,12 @@ body {
   cursor: pointer;
 }
 
-.move-buttons button:hover:not(:disabled) {
+.item-actions button:hover:not(:disabled) {
   background: rgba(0, 0, 0, 0.08);
   color: #1f2328;
 }
 
-.move-buttons button:disabled {
+.item-actions button:disabled {
   opacity: 0.3;
   cursor: default;
 }
@@ -337,7 +337,7 @@ body {
   cursor: pointer;
 }
 
-.move-buttons .remove-button:hover:not(:disabled),
+.item-actions .remove-button:hover:not(:disabled),
 .remove-button:hover {
   background: #ffebe9;
   color: #cf222e;
@@ -353,4 +353,20 @@ body {
 .sub-item:hover .remove-button,
 .sub-item .remove-button:focus-visible {
   opacity: 1;
+}
+
+/* Inline rename field in the item header */
+.title-editor {
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+  padding: 0.2rem 0.4rem;
+  border: 1px solid #d0d7de;
+  border-radius: 4px;
+  background: #fff;
+}
+
+.title-editor:focus {
+  outline: 2px solid #0969da;
+  outline-offset: -1px;
 }
