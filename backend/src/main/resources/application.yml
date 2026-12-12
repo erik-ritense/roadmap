@@ -15,12 +15,3 @@ spring:
 server:
   port: ${SERVER_PORT:8095}
 
-management:
-  endpoints:
-    web:
-      exposure:
-        include: health
-  endpoint:
-    health:
-      # Shows database status etc. Fine for local dev; restrict before going to production.
-      show-details: always
