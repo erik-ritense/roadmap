@@ -57,10 +57,19 @@ export function useRoadmaps() {
     setRequestedId(id)
   }, [])
 
+  /** Add a just-created roadmap to the list and switch to it */
+  const addAndSelect = useCallback(
+    (roadmap: RoadmapSummary) => {
+      setRoadmaps((list) => [...(list ?? []), roadmap])
+      select(roadmap.id)
+    },
+    [select],
+  )
+
   const retry = useCallback(() => {
     setError(null)
     void load()
   }, [load])
 
-  return { roadmaps, selected, select, error, retry }
+  return { roadmaps, selected, select, addAndSelect, error, retry }
 }

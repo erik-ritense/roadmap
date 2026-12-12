@@ -9,6 +9,7 @@ import { RoadmapSwitcher } from './RoadmapSwitcher'
 import { SyncStatusBar } from './SyncStatusBar'
 import { useRoadmaps } from './useRoadmaps'
 import { useServerRoadmap } from './useServerRoadmap'
+import { askAndCreateRoadmap } from './newRoadmap'
 import type { RoadmapSummary } from './api'
 import type { DropPosition, SubItemDropTarget, SubItemRef } from './dnd'
 import type { Roadmap, RoadmapItem, Size, SubItem } from './types'
@@ -27,7 +28,12 @@ function insertAt<T>(list: T[], index: number, value: T): T[] {
 }
 
 function App() {
-  const { roadmaps, selected, select, error, retry } = useRoadmaps()
+  const { roadmaps, selected, select, addAndSelect, error, retry } = useRoadmaps()
+
+  async function createRoadmap() {
+    const created = await askAndCreateRoadmap()
+    if (created) addAndSelect(created)
+  }
 
   if (error) {
     return (
@@ -55,7 +61,16 @@ function App() {
   if (!selected) {
     return (
       <main className="app">
-        <Header status={<p className="sync-status">There are no roadmaps yet.</p>} />
+        <Header
+          status={
+            <p className="sync-status">
+              There are no roadmaps yet.{' '}
+              <button className="link-button" onClick={createRoadmap}>
+                Create one
+              </button>
+            </p>
+          }
+        />
       </main>
     )
   }
@@ -66,6 +81,7 @@ function App() {
       roadmap={selected}
       roadmaps={roadmaps}
       onSelect={select}
+      onCreate={createRoadmap}
     />
   )
 }
@@ -76,10 +92,12 @@ interface RoadmapPageProps {
   /** All roadmaps, to switch between */
   roadmaps: RoadmapSummary[]
   onSelect: (id: number) => void
+  /** Ask for a name, create a new roadmap and switch to it */
+  onCreate: () => void
 }
 
 /** One roadmap: loads it, saves changes, and shows the editor */
-function RoadmapPage({ roadmap: summary, roadmaps, onSelect }: RoadmapPageProps) {
+function RoadmapPage({ roadmap: summary, roadmaps, onSelect, onCreate }: RoadmapPageProps) {
   const { roadmap, setRoadmap, status, reload, takeTheirs, keepMine, hasUnsavedChanges } =
     useServerRoadmap(summary.id)
 
@@ -87,18 +105,21 @@ function RoadmapPage({ roadmap: summary, roadmaps, onSelect }: RoadmapPageProps)
     document.title = `${summary.name} – Roadmap`
   }, [summary.name])
 
-  function selectRoadmap(id: number) {
-    if (
-      hasUnsavedChanges() &&
-      !confirm('Your latest changes are not saved yet. Switch roadmap anyway and lose them?')
-    ) {
-      return
-    }
-    onSelect(id)
+  /** Before leaving this roadmap: true if it's fine to go (nothing unsaved, or the user agrees) */
+  function canLeave() {
+    return (
+      !hasUnsavedChanges() ||
+      confirm('Your latest changes are not saved yet. Switch roadmap anyway and lose them?')
+    )
   }
 
   const switcher = (
-    <RoadmapSwitcher roadmaps={roadmaps} selectedId={summary.id} onSelect={selectRoadmap} />
+    <RoadmapSwitcher
+      roadmaps={roadmaps}
+      selectedId={summary.id}
+      onSelect={(id) => canLeave() && onSelect(id)}
+      onCreate={() => canLeave() && onCreate()}
+    />
   )
   const bar = (
     <SyncStatusBar
