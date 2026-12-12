@@ -628,3 +628,15 @@ body {
 .sync-status.sync-error {
   color: #cf222e;
 }
+
+.app-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+}
+
+.app-header .user {
+  font-size: 0.85rem;
+  color: #656d76;
+}

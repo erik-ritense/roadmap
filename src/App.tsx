@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { AddItemForm } from './AddItemForm'
+import { currentUserName, logout } from './auth'
 import { nextColor } from './colors'
 import { exportRoadmap, readRoadmapFile } from './importExport'
 import { UndoToast } from './UndoToast'
@@ -36,7 +37,7 @@ function App() {
   if (roadmap === null) {
     return (
       <main className="app">
-        <h1>Roadmap</h1>
+        <Header />
         {statusBar}
       </main>
     )
@@ -47,6 +48,21 @@ function App() {
       setRoadmap={setRoadmap}
       statusBar={statusBar}
     />
+  )
+}
+
+/** Title with the logged-in user and a logout link */
+function Header() {
+  return (
+    <header className="app-header">
+      <h1>Roadmap</h1>
+      <span className="user">
+        {currentUserName()} ·{' '}
+        <button className="link-button" onClick={logout}>
+          Log out
+        </button>
+      </span>
+    </header>
   )
 }
 
@@ -242,7 +258,7 @@ function RoadmapEditor({ roadmap, setRoadmap, statusBar }: RoadmapEditorProps) {
 
   return (
     <main className="app">
-      <h1>Roadmap</h1>
+      <Header />
       {statusBar}
       <ol className="roadmap">
         {roadmap.map((item, index) => (

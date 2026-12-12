@@ -1,3 +1,4 @@
+import { getAccessToken } from './auth'
 import { parseRoadmap } from './importExport'
 import type { Roadmap } from './types'
 
@@ -17,7 +18,9 @@ export class ConflictError extends Error {
 }
 
 export async function fetchRoadmap(): Promise<ServerRoadmap> {
-  const response = await fetch('/api/roadmap')
+  const response = await fetch('/api/roadmap', {
+    headers: { Authorization: `Bearer ${await getAccessToken()}` },
+  })
   if (!response.ok) {
     throw new Error(`Loading failed (${response.status} ${response.statusText})`)
   }
@@ -28,7 +31,10 @@ export async function fetchRoadmap(): Promise<ServerRoadmap> {
 export async function saveRoadmap(version: number, items: Roadmap): Promise<ServerRoadmap> {
   const response = await fetch('/api/roadmap', {
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${await getAccessToken()}`,
+    },
     body: JSON.stringify({ version, items }),
   })
   if (response.status === 409) throw new ConflictError()
