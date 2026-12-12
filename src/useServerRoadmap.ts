@@ -1,0 +1,106 @@
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { ConflictError, fetchRoadmap, saveRoadmap } from './api'
+import { loadLocalRoadmap } from './storage'
+import type { Roadmap } from './types'
+
+/** Wait this long after the last change before saving, so quick edits are saved together */
+const SAVE_DELAY_MS = 400
+/** After a failed save (e.g. server down), try again after this long */
+const RETRY_DELAY_MS = 5000
+
+export type SyncStatus =
+  | { kind: 'loading' }
+  | { kind: 'loadFailed'; message: string }
+  | { kind: 'saved' }
+  | { kind: 'saving' }
+  | { kind: 'saveFailed'; message: string }
+  | { kind: 'conflict' }
+
+/**
+ * The shared roadmap: loaded from the server, and saved back shortly after every change.
+ * `setRoadmap` works like a normal state setter (it is ignored while still loading).
+ */
+export function useServerRoadmap() {
+  const [roadmap, setRoadmapState] = useState<Roadmap | null>(null)
+  const [status, setStatus] = useState<SyncStatus>({ kind: 'loading' })
+
+  /** Server version our current state is based on */
+  const versionRef = useRef(0)
+  /** The roadmap as last loaded from / saved to the server */
+  const savedRef = useRef<Roadmap | null>(null)
+  const savingRef = useRef(false)
+  /** Bumped after each successful save, to check whether more changes came in meanwhile */
+  const [saveCount, setSaveCount] = useState(0)
+
+  const load = useCallback(
+    () =>
+      fetchRoadmap().then(
+        (server) => {
+          versionRef.current = server.version
+          savedRef.current = server.items
+          // First time ever (empty, never saved): bring along what this browser had stored locally
+          const local =
+            server.version === 0 && server.items.length === 0 ? loadLocalRoadmap() : null
+          setRoadmapState(local ?? server.items)
+          setStatus({ kind: 'saved' })
+        },
+        (error: Error) => setStatus({ kind: 'loadFailed', message: error.message }),
+      ),
+    [],
+  )
+
+  useEffect(() => {
+    void load()
+  }, [load])
+
+  // Save shortly after a change
+  useEffect(() => {
+    if (roadmap === null || roadmap === savedRef.current) return
+    if (savingRef.current || status.kind === 'conflict') return
+    const timer = setTimeout(async () => {
+      savingRef.current = true
+      setStatus({ kind: 'saving' })
+      try {
+        const saved = await saveRoadmap(versionRef.current, roadmap)
+        versionRef.current = saved.version
+        savedRef.current = roadmap
+        setStatus({ kind: 'saved' })
+        setSaveCount((n) => n + 1)
+      } catch (error) {
+        setStatus(
+          error instanceof ConflictError
+            ? { kind: 'conflict' }
+            : { kind: 'saveFailed', message: (error as Error).message },
+        )
+      } finally {
+        savingRef.current = false
+      }
+    }, status.kind === 'saveFailed' ? RETRY_DELAY_MS : SAVE_DELAY_MS)
+    return () => clearTimeout(timer)
+    // status.kind is a dependency so a change made during a save is picked up afterwards
+  }, [roadmap, saveCount, status.kind])
+
+  // Warn before closing the tab while changes are not saved yet
+  useEffect(() => {
+    function warn(event: BeforeUnloadEvent) {
+      if (roadmap !== null && roadmap !== savedRef.current) event.preventDefault()
+    }
+    window.addEventListener('beforeunload', warn)
+    return () => window.removeEventListener('beforeunload', warn)
+  }, [roadmap])
+
+  const setRoadmap = useCallback(
+    (action: Roadmap | ((current: Roadmap) => Roadmap)) =>
+      setRoadmapState((current) =>
+        current === null ? current : typeof action === 'function' ? action(current) : action,
+      ),
+    [],
+  )
+
+  const reload = useCallback(() => {
+    setStatus({ kind: 'loading' })
+    void load()
+  }, [load])
+
+  return { roadmap, setRoadmap, status, reload }
+}

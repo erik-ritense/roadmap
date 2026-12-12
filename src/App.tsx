@@ -4,7 +4,8 @@ import { nextColor } from './colors'
 import { exportRoadmap, readRoadmapFile } from './importExport'
 import { UndoToast } from './UndoToast'
 import { RoadmapItemCard } from './RoadmapItemCard'
-import { loadRoadmap, saveRoadmap } from './storage'
+import { SyncStatusBar } from './SyncStatusBar'
+import { useServerRoadmap } from './useServerRoadmap'
 import type { DropPosition, SubItemDropTarget, SubItemRef } from './dnd'
 import type { Roadmap, RoadmapItem, Size, SubItem } from './types'
 
@@ -22,7 +23,32 @@ function insertAt<T>(list: T[], index: number, value: T): T[] {
 }
 
 function App() {
-  const [roadmap, setRoadmap] = useState<Roadmap>(loadRoadmap)
+  const { roadmap, setRoadmap, status, reload } = useServerRoadmap()
+
+  if (roadmap === null) {
+    return (
+      <main className="app">
+        <h1>Roadmap</h1>
+        <SyncStatusBar status={status} onReload={reload} />
+      </main>
+    )
+  }
+  return (
+    <RoadmapEditor
+      roadmap={roadmap}
+      setRoadmap={setRoadmap}
+      statusBar={<SyncStatusBar status={status} onReload={reload} />}
+    />
+  )
+}
+
+interface RoadmapEditorProps {
+  roadmap: Roadmap
+  setRoadmap: (action: Roadmap | ((current: Roadmap) => Roadmap)) => void
+  statusBar: React.ReactNode
+}
+
+function RoadmapEditor({ roadmap, setRoadmap, statusBar }: RoadmapEditorProps) {
 
   /** The most recent removal, kept for a few seconds so it can be undone */
   const [lastRemoval, setLastRemoval] = useState<Removal | null>(null)
@@ -33,11 +59,6 @@ function App() {
     const timer = setTimeout(() => setLastRemoval(null), UNDO_SECONDS * 1000)
     return () => clearTimeout(timer)
   }, [lastRemoval])
-
-  // Save on every change
-  useEffect(() => {
-    saveRoadmap(roadmap)
-  }, [roadmap])
 
   const fileInputRef = useRef<HTMLInputElement>(null)
 
@@ -214,6 +235,7 @@ function App() {
   return (
     <main className="app">
       <h1>Roadmap</h1>
+      {statusBar}
       <ol className="roadmap">
         {roadmap.map((item, index) => (
           <RoadmapItemCard
