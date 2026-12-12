@@ -17,6 +17,7 @@ interface Props {
   color: (typeof palette)[keyof typeof palette]
   onToggle: () => void
   onSetSize: (size: Size) => void
+  onRemove: () => void
   /** A sub-item was dropped just before/after this one */
   onDropSubItem: (from: SubItemRef, position: DropPosition) => void
 }
@@ -27,6 +28,7 @@ export function SubItemRow({
   color,
   onToggle,
   onSetSize,
+  onRemove,
   onDropSubItem,
 }: Props) {
   const [dragging, setDragging] = useState(false)
@@ -97,6 +99,14 @@ export function SubItemRow({
         onChange={onSetSize}
         label={`Size of ${sub.title}`}
       />
+      <button
+        className="remove-button"
+        onClick={onRemove}
+        aria-label={`Remove ${sub.title}`}
+        title="Remove sub-item"
+      >
+        ×
+      </button>
     </li>
   )
 }

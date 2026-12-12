@@ -27,6 +27,8 @@ interface Props {
   onDropItem: (draggedItemId: string, position: DropPosition) => void
   /** A sub-item was dropped into this item (target undefined = at the end) */
   onDropSubItem: (from: SubItemRef, target?: SubItemDropTarget) => void
+  onRemove: () => void
+  onRemoveSubItem: (subItemId: string) => void
 }
 
 export function RoadmapItemCard({
@@ -38,6 +40,8 @@ export function RoadmapItemCard({
   onMoveDown,
   onDropItem,
   onDropSubItem,
+  onRemove,
+  onRemoveSubItem,
 }: Props) {
   const [expanded, setExpanded] = useState(false)
   const size = itemSize(item)
@@ -83,6 +87,16 @@ export function RoadmapItemCard({
     const position = dropPositionFor(event)
     setDropPosition(null)
     if (draggedId !== item.id) onDropItem(draggedId, position)
+  }
+
+  function handleRemove() {
+    const count = item.subItems.length
+    if (
+      count === 0 ||
+      confirm(`Remove "${item.title}" and its ${count} sub-item${count === 1 ? '' : 's'}?`)
+    ) {
+      onRemove()
+    }
   }
 
   const classNames = [
@@ -146,6 +160,14 @@ export function RoadmapItemCard({
           >
             ↓
           </button>
+          <button
+            className="remove-button"
+            onClick={handleRemove}
+            aria-label={`Remove ${item.title}`}
+            title="Remove item"
+          >
+            ×
+          </button>
         </span>
       </div>
 
@@ -159,6 +181,7 @@ export function RoadmapItemCard({
               color={color}
               onToggle={() => onToggleSubItem(sub.id)}
               onSetSize={(size) => onSetSubItemSize(sub.id, size)}
+              onRemove={() => onRemoveSubItem(sub.id)}
               onDropSubItem={(from, position) =>
                 onDropSubItem(from, { subItemId: sub.id, position })
               }

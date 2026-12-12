@@ -120,6 +120,17 @@ function App() {
     })
   }
 
+  function removeItem(itemId: string) {
+    setRoadmap((current) => current.filter((item) => item.id !== itemId))
+  }
+
+  function removeSubItem(itemId: string, subItemId: string) {
+    updateItem(itemId, (item) => ({
+      ...item,
+      subItems: item.subItems.filter((sub) => sub.id !== subItemId),
+    }))
+  }
+
   function addSubItem(itemId: string, title: string, size: Size) {
     updateItem(itemId, (item) => ({
       ...item,
@@ -158,6 +169,8 @@ function App() {
               moveItemTo(draggedId, item.id, position)
             }
             onDropSubItem={(from, target) => moveSubItem(from, item.id, target)}
+            onRemove={() => removeItem(item.id)}
+            onRemoveSubItem={(subItemId) => removeSubItem(item.id, subItemId)}
           />
         ))}
       </ol>

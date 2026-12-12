@@ -322,3 +322,35 @@ body {
   outline: 2px dashed;
   outline-offset: 2px;
 }
+
+/* Remove (×) buttons for items and sub-items */
+.remove-button {
+  font: inherit;
+  font-size: 1.1rem;
+  line-height: 1;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: #8c959f;
+  cursor: pointer;
+}
+
+.move-buttons .remove-button:hover,
+.remove-button:hover {
+  background: #ffebe9;
+  color: #cf222e;
+}
+
+.sub-item .remove-button {
+  width: 1.5rem;
+  height: 1.5rem;
+  opacity: 0;
+}
+
+/* Sub-item × only shows on hover or keyboard focus, to keep rows calm */
+.sub-item:hover .remove-button,
+.sub-item .remove-button:focus-visible {
+  opacity: 1;
+}
