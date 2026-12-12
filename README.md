@@ -1,32 +1,53 @@
-# React + TypeScript + Vite
+# Roadmap
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Shared team roadmaps: a React frontend, a Spring Boot backend, Postgres for storage and Keycloak for login.
 
-Currently, two official plugins are available:
+## Requirements
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- Docker (with Docker Compose)
+- Java 21
+- Node.js 20.19+ or 22.12+
 
-## React Compiler
+## Run locally
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+1. Start Postgres and Keycloak:
 
-## Expanding the Oxlint configuration
+   ```sh
+   docker compose up -d
+   ```
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
+2. Start the backend (port 8095, creates the database tables on first start):
 
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
-```
+   ```sh
+   cd backend
+   ./gradlew bootRun
+   ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+3. Start the frontend (in another terminal):
+
+   ```sh
+   npm install
+   npm run dev
+   ```
+
+4. Open http://localhost:5173 and log in with **admin / admin**.
+
+## Ports
+
+| Service  | URL                                                     |
+| -------- | ------------------------------------------------------- |
+| Frontend | http://localhost:5173                                   |
+| Backend  | http://localhost:8095 (the frontend proxies `/api`)     |
+| Keycloak | http://localhost:8180 (admin console: admin / admin)    |
+| Postgres | localhost:5432                                          |
+
+## Configuration
+
+Defaults match `docker-compose.yml`. For another environment, set:
+
+- Backend: `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `SERVER_PORT`, `KEYCLOAK_ISSUER_URI`
+- Frontend (e.g. in `.env`): `VITE_KEYCLOAK_URL`, `VITE_KEYCLOAK_REALM`, `VITE_KEYCLOAK_CLIENT_ID`
+
+## Reset
+
+`docker compose down -v` deletes all data; the Keycloak realm is imported again on the next start.
