@@ -4,7 +4,6 @@ import { nextColor } from './colors'
 import { exportRoadmap, readRoadmapFile } from './importExport'
 import { UndoToast } from './UndoToast'
 import { RoadmapItemCard } from './RoadmapItemCard'
-import { sampleRoadmap } from './sampleData'
 import { loadRoadmap, saveRoadmap } from './storage'
 import type { DropPosition, SubItemDropTarget, SubItemRef } from './dnd'
 import type { Roadmap, RoadmapItem, Size, SubItem } from './types'
@@ -64,12 +63,6 @@ function App() {
   const knownLabels = [...new Set(roadmap.flatMap((item) => item.labels))].sort(
     (a, b) => a.localeCompare(b),
   )
-
-  function resetToSample() {
-    if (confirm('Replace your roadmap with the sample data?')) {
-      setRoadmap(sampleRoadmap)
-    }
-  }
 
   function addItem(title: string) {
     setRoadmap((current) => [
@@ -276,9 +269,6 @@ function App() {
           onChange={handleImportFile}
           hidden
         />
-        <button className="link-button" onClick={resetToSample}>
-          Reset to sample data
-        </button>
       </footer>
       {lastRemoval && (
         <UndoToast
