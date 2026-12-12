@@ -25,7 +25,7 @@ function insertAt<T>(list: T[], index: number, value: T): T[] {
 
 function App() {
   const { roadmap, setRoadmap, status, reload, takeTheirs, keepMine } = useServerRoadmap()
-  const statusBar = (
+  const bar = (
     <SyncStatusBar
       status={status}
       onReload={reload}
@@ -33,6 +33,10 @@ function App() {
       onKeepMine={keepMine}
     />
   )
+  // A conflict is shown at the bottom, below the add item form; everything else under the title
+  const isConflict = status.kind === 'conflict'
+  const statusBar = isConflict ? null : bar
+  const conflictBar = isConflict ? bar : null
 
   if (roadmap === null) {
     return (
@@ -47,6 +51,7 @@ function App() {
       roadmap={roadmap}
       setRoadmap={setRoadmap}
       statusBar={statusBar}
+      conflictBar={conflictBar}
     />
   )
 }
@@ -70,9 +75,10 @@ interface RoadmapEditorProps {
   roadmap: Roadmap
   setRoadmap: (action: Roadmap | ((current: Roadmap) => Roadmap)) => void
   statusBar: React.ReactNode
+  conflictBar: React.ReactNode
 }
 
-function RoadmapEditor({ roadmap, setRoadmap, statusBar }: RoadmapEditorProps) {
+function RoadmapEditor({ roadmap, setRoadmap, statusBar, conflictBar }: RoadmapEditorProps) {
 
   /** The most recent removal, kept for a few seconds so it can be undone */
   const [lastRemoval, setLastRemoval] = useState<Removal | null>(null)
@@ -298,6 +304,7 @@ function RoadmapEditor({ roadmap, setRoadmap, statusBar }: RoadmapEditorProps) {
         ))}
       </ol>
       <AddItemForm onAdd={addItem} />
+      {conflictBar}
       <footer className="footer">
         <button className="link-button" onClick={() => exportRoadmap(roadmap)}>
           Export JSON

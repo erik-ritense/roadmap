@@ -640,3 +640,8 @@ body {
   font-size: 0.85rem;
   color: #656d76;
 }
+
+/* The conflict message sits below the add item form instead of under the title */
+.add-item-form + .sync-status {
+  margin: 0.75rem 0 0;
+}
