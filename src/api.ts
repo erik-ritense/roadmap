@@ -2,8 +2,17 @@ import { getAccessToken } from './auth'
 import { parseRoadmap } from './importExport'
 import type { Roadmap } from './types'
 
-/** The shared roadmap as stored on the server */
+/** A roadmap in the list of all roadmaps */
+export interface RoadmapSummary {
+  id: number
+  name: string
+  updatedAt: string
+}
+
+/** One roadmap as stored on the server */
 export interface ServerRoadmap {
+  id: number
+  name: string
   /** Bumped by the server on every save */
   version: number
   updatedAt: string
@@ -17,30 +26,48 @@ export class ConflictError extends Error {
   }
 }
 
-export async function fetchRoadmap(): Promise<ServerRoadmap> {
-  const response = await fetch('/api/roadmap', {
-    headers: { Authorization: `Bearer ${await getAccessToken()}` },
-  })
-  if (!response.ok) {
-    throw new Error(`Loading failed (${response.status} ${response.statusText})`)
-  }
-  return toServerRoadmap(await response.json())
-}
-
-/** Save the whole roadmap. [version] is the version our changes are based on. */
-export async function saveRoadmap(version: number, items: Roadmap): Promise<ServerRoadmap> {
-  const response = await fetch('/api/roadmap', {
-    method: 'PUT',
+/** fetch() with the access token, throwing a readable error for failed requests */
+async function apiFetch(path: string, action: string, init: RequestInit = {}): Promise<Response> {
+  const response = await fetch(path, {
+    ...init,
     headers: {
-      'Content-Type': 'application/json',
+      ...(init.body ? { 'Content-Type': 'application/json' } : {}),
       Authorization: `Bearer ${await getAccessToken()}`,
     },
-    body: JSON.stringify({ version, items }),
   })
   if (response.status === 409) throw new ConflictError()
   if (!response.ok) {
-    throw new Error(`Saving failed (${response.status} ${response.statusText})`)
+    throw new Error(`${action} failed (${response.status} ${response.statusText})`)
   }
+  return response
+}
+
+export async function fetchRoadmaps(): Promise<RoadmapSummary[]> {
+  return (await apiFetch('/api/roadmaps', 'Loading roadmaps')).json()
+}
+
+export async function createRoadmap(name: string): Promise<ServerRoadmap> {
+  const response = await apiFetch('/api/roadmaps', 'Creating roadmap', {
+    method: 'POST',
+    body: JSON.stringify({ name }),
+  })
+  return toServerRoadmap(await response.json())
+}
+
+export async function fetchRoadmap(id: number): Promise<ServerRoadmap> {
+  return toServerRoadmap(await (await apiFetch(`/api/roadmaps/${id}`, 'Loading')).json())
+}
+
+/** Save a roadmap's items. [version] is the version our changes are based on. */
+export async function saveRoadmap(
+  id: number,
+  version: number,
+  items: Roadmap,
+): Promise<ServerRoadmap> {
+  const response = await apiFetch(`/api/roadmaps/${id}`, 'Saving', {
+    method: 'PUT',
+    body: JSON.stringify({ version, items }),
+  })
   return toServerRoadmap(await response.json())
 }
 

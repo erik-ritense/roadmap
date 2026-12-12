@@ -34,14 +34,37 @@ data class RoadmapItem(
     }
 }
 
-/** The roadmap as returned by the API */
+/** A roadmap in the list of all roadmaps (without its items) */
+data class RoadmapSummary(
+    val id: Long,
+    val name: String,
+    val updatedAt: OffsetDateTime,
+)
+
+/** One roadmap with its items, as returned by the API */
 data class RoadmapResponse(
+    val id: Long,
+    val name: String,
     val version: Int,
     val updatedAt: OffsetDateTime,
     val items: List<RoadmapItem>,
 )
 
-/** Body of PUT /api/roadmap: the full new roadmap plus the version it was based on */
+/** Body of POST /api/roadmaps */
+data class CreateRoadmapRequest(
+    val name: String,
+) {
+    init {
+        require(name.isNotBlank()) { "Roadmap name must not be blank" }
+        require(name.trim().length <= MAX_NAME_LENGTH) { "Roadmap name must be at most $MAX_NAME_LENGTH characters" }
+    }
+
+    companion object {
+        const val MAX_NAME_LENGTH = 100
+    }
+}
+
+/** Body of PUT /api/roadmaps/{id}: the full new list of items plus the version it was based on */
 data class UpdateRoadmapRequest(
     val version: Int,
     val items: List<RoadmapItem>,
@@ -50,3 +73,5 @@ data class UpdateRoadmapRequest(
 /** Thrown when a save is based on an outdated version (someone else saved in between) */
 class VersionConflictException(val currentVersion: Int) :
     RuntimeException("The roadmap was changed by someone else (current version is $currentVersion)")
+
+class RoadmapNotFoundException(id: Long) : RuntimeException("Roadmap $id does not exist")

@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { ConflictError, fetchRoadmap, saveRoadmap, type ServerRoadmap } from './api'
-import { loadLocalRoadmap } from './storage'
+import { ConflictError, fetchRoadmap, fetchRoadmaps, saveRoadmap, type ServerRoadmap } from './api'
 import type { Roadmap } from './types'
 
 /** Wait this long after the last change before saving, so quick edits are saved together */
@@ -26,6 +25,8 @@ export function useServerRoadmap() {
   const [roadmap, setRoadmapState] = useState<Roadmap | null>(null)
   const [status, setStatus] = useState<SyncStatus>({ kind: 'loading' })
 
+  /** Which roadmap we're working on (for now: the first one) */
+  const idRef = useRef(0)
   /** Server version our current state is based on */
   const versionRef = useRef(0)
   /** The roadmap as last loaded from / saved to the server */
@@ -36,18 +37,21 @@ export function useServerRoadmap() {
 
   const load = useCallback(
     () =>
-      fetchRoadmap().then(
-        (server) => {
-          versionRef.current = server.version
-          savedRef.current = server.items
-          // First time ever (empty, never saved): bring along what this browser had stored locally
-          const local =
-            server.version === 0 && server.items.length === 0 ? loadLocalRoadmap() : null
-          setRoadmapState(local ?? server.items)
-          setStatus({ kind: 'saved' })
-        },
-        (error: Error) => setStatus({ kind: 'loadFailed', message: error.message }),
-      ),
+      fetchRoadmaps()
+        .then((list) => {
+          if (list.length === 0) throw new Error('There are no roadmaps')
+          idRef.current = list[0].id
+          return fetchRoadmap(idRef.current)
+        })
+        .then(
+          (server) => {
+            versionRef.current = server.version
+            savedRef.current = server.items
+            setRoadmapState(server.items)
+            setStatus({ kind: 'saved' })
+          },
+          (error: Error) => setStatus({ kind: 'loadFailed', message: error.message }),
+        ),
     [],
   )
 
@@ -63,7 +67,7 @@ export function useServerRoadmap() {
       savingRef.current = true
       setStatus({ kind: 'saving' })
       try {
-        const saved = await saveRoadmap(versionRef.current, roadmap)
+        const saved = await saveRoadmap(idRef.current, versionRef.current, roadmap)
         versionRef.current = saved.version
         savedRef.current = roadmap
         setStatus({ kind: 'saved' })
@@ -71,7 +75,7 @@ export function useServerRoadmap() {
       } catch (error) {
         if (error instanceof ConflictError) {
           try {
-            setStatus({ kind: 'conflict', theirs: await fetchRoadmap() })
+            setStatus({ kind: 'conflict', theirs: await fetchRoadmap(idRef.current) })
           } catch (fetchError) {
             // Can't show their version now; retrying the save will run into the conflict again
             setStatus({ kind: 'saveFailed', message: (fetchError as Error).message })
