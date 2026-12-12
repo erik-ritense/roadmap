@@ -34,7 +34,7 @@ export function ColorPicker({ value, onChange, itemTitle }: Props) {
   return (
     <span className="color-picker" ref={rootRef}>
       <button
-        className="color-picker-button"
+        className="icon-button color-picker-button"
         onClick={() => setOpen(!open)}
         aria-label={`Change color of ${itemTitle}`}
         aria-expanded={open}

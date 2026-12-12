@@ -38,6 +38,101 @@ body {
   padding: 2rem 1rem 5rem; /* bottom room so the undo bar never covers the footer */
 }
 
+/* Buttons
+ * .btn               normal button (light, with border)
+ * .btn.btn-primary   main action (green)
+ * .icon-button       square, borderless button with a symbol (↑ ↓ ✎ ×)
+ *   .small           smaller, for sub-item rows
+ *   .danger          turns red on hover (remove)
+ */
+.btn {
+  font: inherit;
+  font-size: var(--font-md);
+  padding: 0.3rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.btn:hover:not(:disabled) {
+  background: var(--hover);
+}
+
+.btn:disabled {
+  color: var(--text-faint);
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  font-weight: 600;
+  border-color: transparent;
+  background: var(--success);
+  color: var(--surface);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--success);
+  filter: brightness(0.92);
+}
+
+.btn-primary:disabled {
+  background: var(--success-disabled);
+  color: var(--surface);
+}
+
+/* The add item button matches the height of its big input */
+.add-item-form .btn {
+  font-size: inherit;
+  padding: 0.5rem 1rem;
+  border-radius: var(--radius);
+}
+
+.icon-button {
+  font: inherit;
+  line-height: 1;
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.icon-button.small {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.icon-button.danger {
+  font-size: var(--font-icon);
+  color: var(--text-faint);
+}
+
+.icon-button:hover:not(:disabled) {
+  background: var(--hover);
+  color: var(--text);
+}
+
+.icon-button.danger:hover:not(:disabled) {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+.icon-button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.btn:focus-visible,
+.icon-button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
 .roadmap {
   list-style: none;
   padding: 0;
@@ -124,27 +219,6 @@ body {
 .item-actions {
   display: flex;
   gap: 0.15rem;
-}
-
-.item-actions button {
-  font: inherit;
-  width: 1.75rem;
-  height: 1.75rem;
-  border: none;
-  border-radius: var(--radius-sm);
-  background: transparent;
-  color: var(--text-muted);
-  cursor: pointer;
-}
-
-.item-actions button:hover:not(:disabled) {
-  background: var(--hover);
-  color: var(--text);
-}
-
-.item-actions button:disabled {
-  opacity: 0.3;
-  cursor: default;
 }
 
 .chevron {
@@ -254,22 +328,6 @@ body {
   outline-offset: -1px;
 }
 
-.add-item-form button {
-  font: inherit;
-  font-weight: 600;
-  padding: 0.5rem 1rem;
-  border: none;
-  border-radius: var(--radius);
-  background: var(--success);
-  color: var(--surface);
-  cursor: pointer;
-}
-
-.add-item-form button:disabled {
-  background: var(--success-disabled);
-  cursor: not-allowed;
-}
-
 .sub-items-empty {
   padding: 0.4rem 0.6rem;
   color: var(--text-faint);
@@ -294,21 +352,6 @@ body {
 
 .add-sub-item-form input {
   flex: 1;
-}
-
-.add-sub-item-form button {
-  font: inherit;
-  font-size: var(--font-md);
-  padding: 0.3rem 0.75rem;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: var(--bg);
-  cursor: pointer;
-}
-
-.add-sub-item-form button:disabled {
-  color: var(--text-faint);
-  cursor: not-allowed;
 }
 
 /* No drop indicator on the item being dragged itself */
@@ -352,61 +395,14 @@ body {
   outline-offset: 2px;
 }
 
-/* Remove (×) buttons for items and sub-items */
-.remove-button {
-  font: inherit;
-  font-size: var(--font-icon);
-  line-height: 1;
-  width: 1.75rem;
-  height: 1.75rem;
-  border: none;
-  border-radius: var(--radius-sm);
-  background: transparent;
-  color: var(--text-faint);
-  cursor: pointer;
-}
-
-.item-actions .remove-button:hover:not(:disabled),
-.remove-button:hover {
-  background: var(--danger-bg);
-  color: var(--danger);
-}
-
 /* Sub-item actions (✎ and ×) only show on hover or keyboard focus */
-.row-action {
-  font: inherit;
-  line-height: 1;
-  width: 1.5rem;
-  height: 1.5rem;
-  border: none;
-  border-radius: var(--radius-sm);
-  background: transparent;
-  color: var(--text-faint);
-  cursor: pointer;
+.sub-item .row-action {
   opacity: 0;
-}
-
-.row-action:hover:not(:disabled) {
-  background: var(--hover);
-  color: var(--text);
-}
-
-.row-action.remove-button {
-  font-size: var(--font-icon);
-}
-
-.row-action.remove-button:hover {
-  background: var(--danger-bg);
-  color: var(--danger);
 }
 
 .sub-item:hover .row-action,
 .sub-item .row-action:focus-visible {
   opacity: 1;
-}
-
-.row-action:disabled {
-  cursor: default;
 }
 
 .sub-item:hover .row-action:disabled {
@@ -532,7 +528,7 @@ body {
   display: inline-flex;
 }
 
-.item-actions .color-picker-button {
+.color-picker-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -562,7 +558,9 @@ body {
   cursor: default;
 }
 
-.item-actions .swatch {
+.swatch {
+  font: inherit;
+  cursor: pointer;
   width: 1.75rem;
   height: 1.75rem;
   border: 2px solid;
@@ -572,11 +570,11 @@ body {
   padding: 0;
 }
 
-.item-actions .swatch:hover {
+.swatch:hover {
   transform: scale(1.1);
 }
 
-.item-actions .swatch.selected {
+.swatch.selected {
   box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--text);
 }
 
@@ -623,26 +621,18 @@ body {
   cursor: pointer;
 }
 
-.undo-toast-close {
-  font: inherit;
+.undo-toast .undo-toast-close {
   font-size: var(--font-icon);
-  line-height: 1;
-  width: 1.75rem;
-  height: 1.75rem;
-  border: none;
-  border-radius: var(--radius-sm);
-  background: transparent;
   color: var(--text-faint);
-  cursor: pointer;
 }
 
-.undo-toast-close:hover {
+.undo-toast .undo-toast-close:hover {
   background: rgba(255, 255, 255, 0.12);
   color: var(--surface);
 }
 
 .sync-status {
-  margin: -0.5rem 0 1rem;
+  margin: 0;
   font-size: var(--font-md);
   color: var(--text-muted);
 }
@@ -651,19 +641,34 @@ body {
   color: var(--danger);
 }
 
+/* Top bar: title on the left, save status and user on the right */
 .app-header {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: baseline;
-  gap: 1rem;
+  gap: 0.5rem 1rem;
+  padding-bottom: 0.75rem;
+  margin-bottom: 1rem;
+  border-bottom: 1px solid var(--border);
 }
 
-.app-header .user {
+.app-header h1 {
+  margin: 0;
+}
+
+.app-header-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem 1.5rem;
   font-size: var(--font-md);
   color: var(--text-muted);
 }
 
-/* The conflict message sits below the add item form instead of under the title */
+/* The conflict message sits below the add item form instead of in the top bar */
 .add-item-form + .sync-status {
-  margin: 0.75rem 0 0;
+  margin-top: 0.75rem;
 }
+
+/* The conflict message sits below the add item form instead of under the title */

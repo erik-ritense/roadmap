@@ -41,8 +41,7 @@ function App() {
   if (roadmap === null) {
     return (
       <main className="app">
-        <Header />
-        {statusBar}
+        <Header status={statusBar} />
       </main>
     )
   }
@@ -56,17 +55,20 @@ function App() {
   )
 }
 
-/** Title with the logged-in user and a logout link */
-function Header() {
+/** Top bar: title, save status, and the logged-in user with a logout link */
+function Header({ status }: { status: React.ReactNode }) {
   return (
     <header className="app-header">
       <h1>Roadmap</h1>
-      <span className="user">
-        {currentUserName()} ·{' '}
-        <button className="link-button" onClick={logout}>
-          Log out
-        </button>
-      </span>
+      <div className="app-header-meta">
+        {status}
+        <span className="user">
+          {currentUserName()} ·{' '}
+          <button className="link-button" onClick={logout}>
+            Log out
+          </button>
+        </span>
+      </div>
     </header>
   )
 }
@@ -264,8 +266,7 @@ function RoadmapEditor({ roadmap, setRoadmap, statusBar, conflictBar }: RoadmapE
 
   return (
     <main className="app">
-      <Header />
-      {statusBar}
+      <Header status={statusBar} />
       <ol className="roadmap">
         {roadmap.map((item, index) => (
           <RoadmapItemCard

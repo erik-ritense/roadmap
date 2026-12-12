@@ -29,7 +29,7 @@ export function AddSubItemForm({ onAdd }: Props) {
         aria-label="New sub-item title"
       />
       <SizeSelect value={size} onChange={setSize} label="New sub-item size" />
-      <button type="submit" disabled={!title.trim()}>
+      <button className="btn" type="submit" disabled={!title.trim()}>
         Add
       </button>
     </form>

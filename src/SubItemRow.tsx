@@ -133,7 +133,7 @@ export function SubItemRow({
         label={`Size of ${sub.title}`}
       />
       <button
-        className="row-action"
+        className="icon-button small row-action"
         onClick={() => setEditing(true)}
         disabled={editing}
         aria-label={`Rename ${sub.title}`}
@@ -142,7 +142,7 @@ export function SubItemRow({
         ✎
       </button>
       <button
-        className="row-action remove-button"
+        className="icon-button small danger row-action"
         onClick={onRemove}
         aria-label={`Remove ${sub.title}`}
         title="Remove sub-item"

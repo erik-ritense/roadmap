@@ -13,7 +13,7 @@ export function UndoToast({ message, onUndo, onDismiss }: Props) {
         Undo
       </button>
       <button
-        className="undo-toast-close"
+        className="icon-button undo-toast-close"
         onClick={onDismiss}
         aria-label="Dismiss"
         title="Dismiss"

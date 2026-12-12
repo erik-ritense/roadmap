@@ -188,6 +188,7 @@ export function RoadmapItemCard({
         </span>
         <span className="item-actions">
           <button
+            className="icon-button"
             onClick={onMoveUp}
             disabled={!onMoveUp}
             aria-label={`Move ${item.title} up`}
@@ -195,6 +196,7 @@ export function RoadmapItemCard({
             ↑
           </button>
           <button
+            className="icon-button"
             onClick={onMoveDown}
             disabled={!onMoveDown}
             aria-label={`Move ${item.title} down`}
@@ -207,6 +209,7 @@ export function RoadmapItemCard({
             itemTitle={item.title}
           />
           <button
+            className="icon-button"
             onClick={() => setEditing(true)}
             disabled={editing}
             aria-label={`Rename ${item.title}`}
@@ -215,7 +218,7 @@ export function RoadmapItemCard({
             ✎
           </button>
           <button
-            className="remove-button"
+            className="icon-button danger"
             onClick={onRemove}
             aria-label={`Remove ${item.title}`}
             title="Remove item"

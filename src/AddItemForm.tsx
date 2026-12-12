@@ -24,7 +24,7 @@ export function AddItemForm({ onAdd }: Props) {
         placeholder="New roadmap item…"
         aria-label="New roadmap item title"
       />
-      <button type="submit" disabled={!title.trim()}>
+      <button className="btn btn-primary" type="submit" disabled={!title.trim()}>
         Add item
       </button>
     </form>
