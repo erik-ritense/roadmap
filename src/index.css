@@ -337,7 +337,7 @@ body {
   cursor: pointer;
 }
 
-.move-buttons .remove-button:hover,
+.move-buttons .remove-button:hover:not(:disabled),
 .remove-button:hover {
   background: #ffebe9;
   color: #cf222e;
