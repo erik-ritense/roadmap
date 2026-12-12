@@ -8,13 +8,18 @@ export function itemSize(item: RoadmapItem): number {
 }
 
 /**
- * Height of one size point: exactly one title row, so a size 1 item fits its title
- * and every item's height is proportional to its size (size 3 is 3 times size 1).
+ * Height of a size 1 item: exactly one title row.
  * Must match the header's height for one row in index.css (.roadmap-item-header).
  */
-export const PX_PER_POINT = 36
+export const ROW_HEIGHT_PX = 36
+
+/**
+ * Each point above 1 adds half a row: big items stay clearly bigger without getting huge
+ * (1 → 36px, 3 → 72px, 8 → 162px).
+ */
+export const PX_PER_EXTRA_POINT = ROW_HEIGHT_PX / 2
 
 /** Height in pixels of a roadmap item's block (size 0 still gets one row) */
 export function itemHeight(size: number): number {
-  return Math.max(1, size) * PX_PER_POINT
+  return ROW_HEIGHT_PX + Math.max(0, size - 1) * PX_PER_EXTRA_POINT
 }

@@ -150,7 +150,7 @@ body {
 
 .roadmap-item-header {
   box-sizing: border-box;
-  /* One row is 0.25rem + 1.75rem (buttons) + 0.25rem = 36px: PX_PER_POINT in size.ts */
+  /* One row is 0.25rem + 1.75rem (buttons) + 0.25rem = 36px: ROW_HEIGHT_PX in size.ts */
   padding: 0.25rem 0.5rem 0.25rem 0.75rem;
   display: flex;
   align-items: flex-start;
