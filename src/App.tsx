@@ -172,6 +172,9 @@ function App() {
             onRemove={() => removeItem(item.id)}
             onRename={(title) => updateItem(item.id, (it) => ({ ...it, title }))}
             onRemoveSubItem={(subItemId) => removeSubItem(item.id, subItemId)}
+            onRenameSubItem={(subItemId, title) =>
+              updateSubItem(item.id, subItemId, (sub) => ({ ...sub, title }))
+            }
           />
         ))}
       </ol>

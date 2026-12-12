@@ -9,6 +9,7 @@ import {
   type SubItemRef,
 } from './dnd'
 import { SizeSelect } from './SizeSelect'
+import { TitleEditor } from './TitleEditor'
 import type { Size, SubItem } from './types'
 
 interface Props {
@@ -18,6 +19,7 @@ interface Props {
   onToggle: () => void
   onSetSize: (size: Size) => void
   onRemove: () => void
+  onRename: (title: string) => void
   /** A sub-item was dropped just before/after this one */
   onDropSubItem: (from: SubItemRef, position: DropPosition) => void
 }
@@ -29,9 +31,11 @@ export function SubItemRow({
   onToggle,
   onSetSize,
   onRemove,
+  onRename,
   onDropSubItem,
 }: Props) {
   const [dragging, setDragging] = useState(false)
+  const [editing, setEditing] = useState(false)
   const [dropPosition, setDropPosition] = useState<DropPosition | null>(null)
 
   function handleDragOver(event: React.DragEvent<HTMLLIElement>) {
@@ -68,7 +72,7 @@ export function SubItemRow({
   return (
     <li
       className={classNames}
-      draggable
+      draggable={!editing} // otherwise selecting text in the field starts a drag
       onDragStart={(event) => {
         const ref: SubItemRef = { itemId, subItemId: sub.id }
         event.dataTransfer.setData(SUB_ITEM_DRAG_TYPE, JSON.stringify(ref))
@@ -83,15 +87,44 @@ export function SubItemRow({
       <span className="drag-handle" aria-hidden="true">
         ⠿
       </span>
-      <label className="sub-item-label">
-        <input
-          type="checkbox"
-          checked={sub.enabled}
-          onChange={onToggle}
-          style={{ accentColor: color.accent }}
-        />
-        <span className="sub-item-title">{sub.title}</span>
-      </label>
+      {editing ? (
+        <span className="sub-item-label">
+          <input
+            type="checkbox"
+            checked={sub.enabled}
+            onChange={onToggle}
+            style={{ accentColor: color.accent }}
+            aria-label={`Include ${sub.title}`}
+          />
+          <TitleEditor
+            initialTitle={sub.title}
+            onSave={(title) => {
+              onRename(title)
+              setEditing(false)
+            }}
+            onCancel={() => setEditing(false)}
+            label={`New title for ${sub.title}`}
+          />
+        </span>
+      ) : (
+        <label className="sub-item-label">
+          <input
+            type="checkbox"
+            checked={sub.enabled}
+            onChange={onToggle}
+            style={{ accentColor: color.accent }}
+          />
+          <span
+            className="sub-item-title"
+            onDoubleClick={(e) => {
+              e.preventDefault()
+              setEditing(true)
+            }}
+          >
+            {sub.title}
+          </span>
+        </label>
+      )}
       <SizeSelect
         className="size-badge"
         style={{ background: color.bg, color: color.accent }}
@@ -100,7 +133,16 @@ export function SubItemRow({
         label={`Size of ${sub.title}`}
       />
       <button
-        className="remove-button"
+        className="row-action"
+        onClick={() => setEditing(true)}
+        disabled={editing}
+        aria-label={`Rename ${sub.title}`}
+        title="Rename sub-item"
+      >
+        ✎
+      </button>
+      <button
+        className="row-action remove-button"
         onClick={onRemove}
         aria-label={`Remove ${sub.title}`}
         title="Remove sub-item"

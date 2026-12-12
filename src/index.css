@@ -343,16 +343,45 @@ body {
   color: #cf222e;
 }
 
-.sub-item .remove-button {
+/* Sub-item actions (✎ and ×) only show on hover or keyboard focus */
+.row-action {
+  font: inherit;
+  line-height: 1;
   width: 1.5rem;
   height: 1.5rem;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: #8c959f;
+  cursor: pointer;
   opacity: 0;
 }
 
-/* Sub-item × only shows on hover or keyboard focus, to keep rows calm */
-.sub-item:hover .remove-button,
-.sub-item .remove-button:focus-visible {
+.row-action:hover:not(:disabled) {
+  background: rgba(0, 0, 0, 0.08);
+  color: #1f2328;
+}
+
+.row-action.remove-button {
+  font-size: 1.1rem;
+}
+
+.row-action.remove-button:hover {
+  background: #ffebe9;
+  color: #cf222e;
+}
+
+.sub-item:hover .row-action,
+.sub-item .row-action:focus-visible {
   opacity: 1;
+}
+
+.row-action:disabled {
+  cursor: default;
+}
+
+.sub-item:hover .row-action:disabled {
+  opacity: 0.3;
 }
 
 /* Inline rename field in the item header */
@@ -369,4 +398,9 @@ body {
 .title-editor:focus {
   outline: 2px solid #0969da;
   outline-offset: -1px;
+}
+
+.sub-item .title-editor {
+  font-size: 0.95rem;
+  padding: 0.1rem 0.35rem;
 }

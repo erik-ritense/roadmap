@@ -31,6 +31,7 @@ interface Props {
   onRemove: () => void
   onRename: (title: string) => void
   onRemoveSubItem: (subItemId: string) => void
+  onRenameSubItem: (subItemId: string, title: string) => void
 }
 
 export function RoadmapItemCard({
@@ -45,6 +46,7 @@ export function RoadmapItemCard({
   onRemove,
   onRename,
   onRemoveSubItem,
+  onRenameSubItem,
 }: Props) {
   const [expanded, setExpanded] = useState(false)
   const [editing, setEditing] = useState(false)
@@ -207,6 +209,7 @@ export function RoadmapItemCard({
               onToggle={() => onToggleSubItem(sub.id)}
               onSetSize={(size) => onSetSubItemSize(sub.id, size)}
               onRemove={() => onRemoveSubItem(sub.id)}
+              onRename={(title) => onRenameSubItem(sub.id, title)}
               onDropSubItem={(from, position) =>
                 onDropSubItem(from, { subItemId: sub.id, position })
               }
