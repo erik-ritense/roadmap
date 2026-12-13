@@ -52,6 +52,10 @@ Inside the container `localhost` is the container itself, so the signing keys ar
 `host.docker.internal` instead. When the browser and the container reach Keycloak at the same
 address (as in a cloud setup), the `JWK_SET_URI` line isn't needed.
 
+The GitHub Actions workflow `.github/workflows/docker.yml` builds this image on every push and
+pull request, and pushes it to `ghcr.io/<owner>/<repo>` for `main` (tags `latest`, `main`, `sha-…`)
+and for version tags like `v1.2.3` (tags `1.2.3`, `1.2`).
+
 ## Ports
 
 | Service  | URL                                                     |
